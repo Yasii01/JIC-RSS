@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "defaultProvider": "jsdelivr",
+  "libraries": [
+    {
+      // layouts/app, layouts/public, layouts/print load https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css from the CDN
+      "library": "bootstrap@5.3.3",
+      "destination": "wwwroot/lib/bootstrap/",
+      "files": [ "dist/css/bootstrap.min.css", "dist/js/bootstrap.bundle.min.js" ]
+    },
+    {
+      // https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css
+      "library": "bootstrap-icons@1.11.3",
+      "destination": "wwwroot/lib/bootstrap-icons/",
+      "files": [ "font/bootstrap-icons.min.css", "font/fonts/bootstrap-icons.woff", "font/fonts/bootstrap-icons.woff2" ]
+    },
+    {
+      // package.json devDependencies: "axios": "^1.6.4" (resources/js/bootstrap.js)
+      "library": "axios@1.6.4",
+      "destination": "wwwroot/lib/axios/",
+      "files": [ "dist/axios.min.js" ]
+    }
+    // package.json devDependencies "vite" and "laravel-vite-plugin" are build tooling only — no runtime library.
+    // The Google Fonts stylesheet (Manrope, Mrs Saint Delafield) stays a <link> to fonts.googleapis.com.
+  ]
+}

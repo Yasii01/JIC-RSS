@@ -1,0 +1,51 @@
+<!-- Source: composer.json (require / require-dev) + package.json -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- composer.json "php": "^8.1"  ->  .NET 8 -->
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>JicRss</RootNamespace>
+    <AssemblyName>JicRss</AssemblyName>
+    <!-- composer.json "name": "laravel/laravel", "description": "The skeleton application for the Laravel framework." -->
+    <Description>JIC RSS — Jubail Industrial College Registration Support System (ASP.NET Core MVC mirror of the Laravel application)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Mvc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- "laravel/framework": "^10.10"  ->  the Microsoft.AspNetCore.App shared framework (implicit with Sdk.Web) plus EF Core for Eloquent -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />   <!-- Eloquent + config/database.php 'sqlsrv' -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11" />      <!-- php artisan make:migration / migrate -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="8.0.11" />   <!-- Blade view recompilation while editing -->
+
+    <!-- Illuminate\Support\Facades\Hash (bcrypt, config/hashing.php) -->
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+
+    <!-- Illuminate\Mail (config/mail.php; MAIL_MAILER=log today, 'smtp' later) -->
+    <PackageReference Include="MailKit" Version="4.8.0" />
+
+    <!-- "guzzlehttp/guzzle": "^7.2"     ->  System.Net.Http.HttpClient (built in, nothing to install) -->
+    <!-- "laravel/tinker": "^2.8"        ->  dotnet-interactive / C# Interactive (tooling, not a dependency) -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- require-dev equivalents (not referenced by the web project; use in a separate test project):
+         "fakerphp/faker": "^1.9.1"            ->  Bogus
+         "laravel/pint": "^1.0"                ->  dotnet format
+         "mockery/mockery": "^1.4.4"           ->  Moq
+         "nunomaduro/collision": "^7.0"        ->  (console error reporter; built into dotnet test)
+         "phpunit/phpunit": "^10.1"            ->  xunit + Microsoft.AspNetCore.Mvc.Testing
+         "spatie/laravel-ignition": "^2.0"     ->  app.UseDeveloperExceptionPage() (built in) -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- package.json devDependencies: axios ^1.6.4, laravel-vite-plugin ^1.0.0, vite ^5.0.0 -> libman.json (axios) / no build step -->
+    <Content Update="wwwroot\storage\**" CopyToPublishDirectory="Never" />   <!-- the 'public' disk: uploaded documents -->
+    <None Include="jicrss.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
