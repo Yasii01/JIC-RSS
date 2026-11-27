@@ -1,0 +1,24 @@
+
+@{
+    dynamic items = Php.V(Model, ViewData, "items");
+}
+@{ dynamic d = null; dynamic i = null; dynamic icon = null; dynamic r = null; }
+
+@{
+icon = h => (true switch { _ when (h.HistOldStatus == null) => new[] { "bi-send", "d-done" }, _ when (Php.InArray(h.HistNewStatus, new[] { "Rejected", "Cancelled" }, true)) => new[] { "bi-x-lg", "d-todo" }, _ when (h.HistNewStatus == "Completed") => new[] { "bi-calendar2-check", "d-done" }, _ when (Php.InArray(h.HistNewStatus, new[] { "With Head of Department", "Accepted" }, true)) => new[] { "bi-pen-fill", "d-done" }, _ => new[] { "bi-hourglass-split", "d-now" } });
+}
+<div class="tl">
+@{ var __f1 = Php.Each(items).ToList(); }
+@if (__f1.Count > 0) { foreach (var __it1 in __f1) { var h = __it1.Value; <text>
+@{
+(i, d) = Php.Pair(icon(h));r = h.SpecialRequest ?? h.NormalRequest;
+}
+  <div class="tl-i"><span class="tl-d @(d)"><i class="bi @(i)"></i></span>
+    <p style="margin:0;font-size:14px;font-weight:800"><span class="mono" style="font-size:13px">@(r?.Number)</span> @(h.HistOldStatus == null ? "submitted" : "→ " + h.HistNewStatus)</p>
+    <p style="margin:3px 0 0;font-size:12.5px;color:var(--slate-400)">@(h.HistChangeDate.Format("d M Y, H:i")) · @(h.HistChangedByRole)@if (r?.Student) { <text> · @(r.Student.FullName)</text> }</p>
+    @if (h.HistNote && h.HistOldStatus != null) { <text><p style="margin:4px 0 0;font-size:13px;color:var(--slate);line-height:1.55">@(Str.Limit(h.HistNote, 140))</p></text> }
+  </div>
+</text> } } else { <text>
+  <p style="margin:0;font-size:14px;color:var(--slate-400)">No activity yet.</p>
+</text> }
+</div>

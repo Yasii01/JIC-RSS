@@ -1,0 +1,114 @@
+
+@{
+    dynamic chosen = Php.V(Model, ViewData, "chosen");
+    dynamic credits = Php.V(Model, ViewData, "credits");
+    dynamic current = Php.V(Model, ViewData, "current");
+    dynamic r = Php.V(Model, ViewData, "r");
+    dynamic sections = Php.V(Model, ViewData, "sections");
+}
+@{ dynamic @case = null; dynamic info = null; dynamic note = null; dynamic open = null; dynamic pick = null; dynamic sec = null; }
+
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+open = Php.InArray(r.NreqStatus, new[] { "New", "Under Process" }, true);@case = StudentRequests.CaseLabel(r);pick = sections.FirstOrDefault(x => (string)x["s"].SectionId == (string)chosen);info = x => x ? "Section " + x["s"].SectionNumber + " has " + x["free"] + " free " + Str.Plural("seat", x["free"]) + (x["clash"] ? " but clashes with " + Php.Implode(", ", x["clash"]) + "." : " and no clash with the student's current schedule.") : "Choose a section with a free seat.";note = x => x ? "You have been registered in " + r.Course.CourseCode + " section " + x["s"].SectionNumber + ". The course now appears in your schedule for semester " + Php.Config("jicrss.semester") + "." : "";sec = s => s ? s.SectionNumber + " · " + s.SectionDays + " " + s.TimeRange + " · " + s.SectionRoom : "—";
+}
+@{ ViewData["Title"] = r.NreqNumber; }
+@{ Func<dynamic, object> __s1 = @<text>Accepted requests / <b>@(r.NreqNumber)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(@case) — @(r.Student.FullName)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "coordinator.requests"))" class="btn btn-out">Back</a>@if (open) { <text><button type="submit" form="apply-form" name="action" value="complete" class="btn btn-g"><i class="bi bi-calendar2-check"></i> Register &amp; complete</button></text> } </text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="rs-stack" style="display:grid;grid-template-columns:1fr 380px;gap:20px">
+      <div>
+@if (open) { <text>
+        <form method="POST" action="@(Php.Route(Url, "coordinator.normal.store", r.NreqId))" id="apply-form" class="panel pp" style="margin-bottom:20px">@Html.AntiForgeryToken()
+          <h4 style="font-size:16px;margin-bottom:16px">Register the student</h4>
+          <div class="r2 mb-f">
+            <div><label class="form-label" for="course">Course</label>
+              <select id="course" class="form-select is-ok" aria-readonly="true"><option>@(r.Course.Label)</option></select></div>
+            @{ Func<dynamic, object> __slot4 = @<text>
+              <option value="">Select a section</option>
+@foreach (var __it1 in Php.Each(sections)) { var x = __it1.Value; <text>
+              <option value="@(x["s"].SectionId)" @((string)chosen == (string)x["s"].SectionId ? "selected" : "") @(!x["open"] ? "disabled" : "")
+                      data-info="@(info(x))" data-note="@(note(x))">@(x["s"].OptionLabel)</option>
+</text> }
+            </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "section_id", ["label"] = "Section to register *", ["required"] = true, ["ok"] = pick && pick["open"], ["data-rs-section-info"] = "section-info", ["slot"] = __slot4 })
+          </div>
+          <div class="alert-info"><i class="bi bi-info-circle-fill" style="font-size:16px"></i>
+            <div id="section-info">@(info(pick))</div></div>
+          <div class="mb-f" style="margin-top:18px">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "coordinator_comment", ["label"] = "Note for the student", ["rows"] = "3", ["maxlength"] = "500", ["value"] = r.NreqCoordinatorComment ?? note(pick), ["data-rs-autonote"] = $"{r.NreqCoordinatorComment ? "" : "1"}", ["hint"] = "This note is visible to the student." })</div>
+          <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;
+                      padding-top:20px;border-top:1px solid var(--line)">
+            <a href="#" class="btn btn-dang-o" data-rs-open="dialog-reject"><i class="bi bi-x-lg"></i> Reject request</a>
+@if (r.NreqStatus == "New") { <text>
+            <button type="submit" name="action" value="save" class="btn btn-out" formnovalidate>Mark as under process</button>
+</text> } else { <text>
+            <button type="submit" name="action" value="save" class="btn btn-out" formnovalidate>Save the note</button>
+</text> }
+            <button type="submit" name="action" value="complete" class="btn btn-g btn-lg"><i class="bi bi-calendar2-check"></i>
+              Register &amp; complete</button></div>
+        </form>
+</text> }
+        <div class="panel" @Html.Raw(!open ? " style=\"margin-bottom:20px\" " : "")>
+          <div class="ph"><div class="d-flex align-items-center gap-3">
+            <span class="mono" style="font-size:16px">@(r.NreqNumber)</span>
+            <span class="badge b-new">Normal request</span>
+            @await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "coordinator" })</div>
+            <span style="font-size:13px;color:var(--slate-400)">Submitted @(r.NreqSubmittedDate.Format("d M Y · H:i"))</span></div>
+          <div class="pp" style="padding-top:10px">
+            <div class="srow"><span class="k">Student</span><span class="v">@(r.Student.FullName) · @(r.Student.StudentUniversityId)</span></div>
+            <div class="srow"><span class="k">Course</span><span class="v">@(r.Course.Label)</span></div>
+@if (r.CurrentSection) { <text>
+            <div class="srow"><span class="k">Current section</span><span class="v">@(sec(r.CurrentSection))</span></div>
+</text> }
+            <div class="srow"><span class="k">@(r.NreqStatus == "Completed" ? "Section registered" : "Section requested")</span><span class="v">@(sec(r.RequestedSection))</span></div>
+            <div class="srow"><span class="k">Reason</span><span class="v">@(r.NreqReason)</span></div>
+            <div class="srow" style="align-items:flex-start"><span class="k">Student description</span>
+              <span class="v" style="font-weight:400;line-height:1.65">@(r.NreqDescription)</span></div>
+@if (!open && r.NreqCoordinatorComment) { <text>
+            <div class="srow" style="align-items:flex-start"><span class="k">Note for the student</span>
+              <span class="v" style="font-weight:400;line-height:1.65">@(r.NreqCoordinatorComment)</span></div>
+</text> }
+          </div>
+        </div>
+      </div>
+      <div>@await Html.PartialAsync("~/Views/Staff/Partials/_Record.cshtml", Model)
+        <div class="panel pp">
+          <h4 style="font-size:15px;margin-bottom:14px">Current schedule</h4>
+@{ var __f5 = Php.Each(current).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var e = __it5.Value; <text>
+          <div class="srow"><span class="k">@(e.Section.Course.CourseCode)</span><span class="v">Sec @(e.Section.SectionNumber)</span></div>
+</text> } } else { <text>
+          <div class="srow"><span class="k">No course registered yet</span><span class="v">—</span></div>
+</text> }
+          <div class="srow"><span class="k">Credit hours</span><span class="v">@(credits)@if (open) { <text> → @(credits + r.Course.CourseCreditHours)</text> }</span></div>
+        </div>
+      </div>
+    </div>
+@if (open) { <text>
+@section Modals {
+<div class="rs-modal" id="dialog-reject" @Html.Raw(!(Html.ErrorHas("rejection_reason")) ? " hidden " : "")>
+<div class="backdrop"></div><div class="modal-card">
+  <form method="POST" action="@(Php.Route(Url, "coordinator.normal.reject", r.NreqId))">@Html.AntiForgeryToken()
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--danger-50);color:var(--danger)">
+        <i class="bi bi-x-lg"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Reject request @(r.NreqNumber)?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        The request will be closed and @(r.Student.FullName) will be notified. A written reason is required
+        before the request can be rejected.</p>
+    </div>
+    <div class="modal-body">
+      @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "rejection_reason", ["label"] = "Reason for rejection *", ["rows"] = "4", ["required"] = true, ["minlength"] = "20", ["maxlength"] = "500", ["placeholder"] = "Explain why the course cannot be added." })
+    </div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Cancel</a>
+      <button type="submit" class="btn btn-no btn-lg"><i class="bi bi-x-lg"></i> Reject request</button></div>
+  </form>
+</div></div>
+}
+</text> }
+

@@ -1,0 +1,31 @@
+
+@{
+    dynamic action = Php.V(Model, ViewData, "action");
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+
+<div class="rs-modal" id="dialog-reject" data-rs-prefill="comment" @Html.Raw(!(Html.ErrorAny() && TempData.Old("rejection_reason") != null) ? " hidden " : "")>
+<div class="backdrop"></div><div class="modal-card">
+  <form method="POST" action="@(action)">@Html.AntiForgeryToken()
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--danger-50);color:var(--danger)">
+        <i class="bi bi-x-lg"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Reject request @(r.SreqNumber)?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        The request will be closed and @(r.Student.FullName) will be notified. A written reason is required
+        before the rejection can be signed.</p>
+    </div>
+    <div class="modal-body">
+      @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "rejection_reason", ["label"] = "Reason for rejection *", ["rows"] = "4", ["required"] = true, ["minlength"] = "20", ["maxlength"] = "500", ["placeholder"] = "Explain why the request cannot be accepted." })
+      <label style="font-size:14px;color:var(--slate);display:flex;gap:11px;align-items:flex-start;
+                    margin:18px 0 0">
+        <input type="checkbox" name="signature_confirm" value="1" required class="form-check-input @Html.Raw(Html.ErrorHas("signature_confirm") ? " is-bad " : "")" style="margin:3px 0 0">
+        <span>I confirm this rejection and authorise my digital signature to be applied to the
+          document.@if (Html.ErrorHas("signature_confirm")) { var message = Html.ErrorFirst("signature_confirm"); <text><span class="err"><i class="bi bi-exclamation-circle-fill"></i> @(message)</span></text> }</span></label>
+    </div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Cancel</a>
+      <button type="submit" class="btn btn-no btn-lg"><i class="bi bi-pen-fill"></i> Sign rejection</button></div>
+  </form>
+  </div></div>

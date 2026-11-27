@@ -1,0 +1,14 @@
+
+@{
+    dynamic rows = Php.V(Model, ViewData, "rows");
+}
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Departments"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Departments</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Departments of the college </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.courses.index"))" class="btn btn-out"><i class="bi bi-journal-bookmark"></i> Courses</a><a href="@(Php.Route(Url, "admin.departments.create"))" class="btn btn-g"><i class="bi bi-plus-lg"></i> Add department</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="panel"><div class="md-table-scroll"><table><tr><th>Code</th><th>Department</th><th>Head of department</th><th>Students</th><th>Advisors</th><th>Coordinators</th><th>Courses</th><th>Maintained by</th><th></th></tr>@foreach (var __it4 in Php.Each(rows)) { var d = __it4.Value; <text><tr><td class="mono">@(d.DeptCode)</td><td><strong>@(d.DeptName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(d.DeptEmail) · @(d.DeptPhone)</span></td><td>@(d.Head?.FullName ?? "—")</td><td>@(d.StudentsCount)</td><td>@(d.AdvisorsCount)</td><td>@(d.CoordinatorsCount)</td><td><a href="@(Php.Route(Url, "admin.courses.index", new Props { ["dept"] = d.DeptId }))" style="color:var(--emerald);font-weight:700;text-decoration:none">@(d.CoursesCount)</a></td><td>@(d.Administrator?.FullName)</td><td><a href="@(Php.Route(Url, "admin.departments.edit", d.DeptId))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Edit</a></td></tr></text> }</table></div></div>
+

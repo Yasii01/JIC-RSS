@@ -1,0 +1,52 @@
+
+@{
+    dynamic queue = Php.V(Model, ViewData, "queue");
+    dynamic ticket = Php.V(Model, ViewData, "ticket");
+}
+
+
+
+@if (!ticket) { <text>
+        <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)">
+          <h4 style="font-size:15px;margin-bottom:10px">Need to talk to someone?</h4>
+          <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0 0 16px">
+            You can join the virtual queue to speak with the scheduling coordinator during office hours.</p>
+          <a href="#" class="btn btn-out" style="display:block;text-align:center" data-rs-open="queue-join">
+            <i class="bi bi-people"></i> Join the waiting queue</a>
+        </div>
+@section Modals {
+<div class="rs-modal" id="queue-join" @Html.Raw(!(Html.ErrorHas("ticket_reason")) ? " hidden " : "")>
+<div class="backdrop"></div><div class="modal-card">
+  <form method="POST" action="@(Php.Route(Url, "student.queue.join"))">@Html.AntiForgeryToken()
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--mint-50);color:var(--green)">
+        <i class="bi bi-people"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Join the waiting queue?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        You will wait for the scheduling coordinator of @(Php.Auth(Context, "student").User().Department.DeptName).
+        Your place in the queue updates every 30 seconds.</p>
+    </div>
+    <div class="modal-body">
+      @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "ticket_reason", ["label"] = "Reason for joining the queue *", ["rows"] = "3", ["required"] = true, ["minlength"] = "5", ["maxlength"] = "200", ["placeholder"] = "Tell the coordinator what you need help with." })
+    </div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Cancel</a>
+      <button type="submit" class="btn btn-ok btn-lg"><i class="bi bi-people"></i> Join the queue</button></div>
+  </form>
+</div></div>
+}
+</text> } else { <text>
+        <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)" data-rs-queue="@(Php.Route(Url, "student.queue.status"))">
+          <h4 style="font-size:15px;margin-bottom:10px">@(ticket.TicketStatus == "Called" ? "It is your turn" : "You are in the waiting queue")</h4>
+          <div style="background:#fff;border:1px solid var(--mint);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px">
+            <p style="font-size:13px;color:var(--slate-400);margin:0 0 6px;letter-spacing:.06em;
+                      text-transform:uppercase;font-weight:800">Ticket number</p>
+            <p class="mono" style="font-size:26px;margin:0;letter-spacing:.04em">@(ticket.TicketNumber)</p></div>
+          <div class="srow"><span class="k">Position</span><span class="v" data-q="position">@(ticket.TicketStatus == "Called" ? "Called — go to the coordinator now" : queue["position"])</span></div>
+          <div class="srow"><span class="k">Estimated wait</span><span class="v" data-q="wait">@(ticket.TicketStatus == "Called" ? "Now" : "About " + queue["wait"] + " min")</span></div>
+          <div class="srow"><span class="k">Joined</span><span class="v">@(ticket.TicketJoinTime.Format("d M Y, H:i"))</span></div>
+          <form method="POST" action="@(Php.Route(Url, "student.queue.leave"))" style="margin-top:14px">@Html.AntiForgeryToken() @Html.Method("DELETE")
+            <button type="submit" class="btn btn-out" style="display:block;width:100%;text-align:center">
+              <i class="bi bi-box-arrow-left"></i> Leave the queue</button></form>
+        </div>
+</text> }

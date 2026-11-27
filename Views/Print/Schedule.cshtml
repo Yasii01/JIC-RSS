@@ -1,0 +1,56 @@
+
+@{
+    dynamic credits = Php.V(Model, ViewData, "credits");
+    dynamic requests = Php.V(Model, ViewData, "requests");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+@{ dynamic e = null; dynamic req = null; }
+
+@{ Layout = "~/Views/Shared/_PrintLayout.cshtml"; }
+@{ ViewData["Title"] = "Schedule of " + student.FullName; }
+@{ Func<dynamic, object> __s1 = @<text>SCH-@(Php.Config("jicrss.semester"))-@(student.StudentUniversityId)</text>; ViewData["Ref"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Registration schedule — semester @(Php.Config("jicrss.semester"))</text>; ViewData["DocTitle"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text>@(student.FullName) · @(student.StudentUniversityId) · @(student.Department.DeptName)</text>; ViewData["DocSubtitle"] = __s3; }
+
+<div class="doc-grid">
+  <section class="doc-section" style="margin-top:0">
+    <h2>Student</h2>
+    <div class="doc-row"><span class="k">Name</span><span class="v">@(student.FullName)</span></div>
+    <div class="doc-row"><span class="k">University ID</span><span class="v">@(student.StudentUniversityId)</span></div>
+    <div class="doc-row"><span class="k">Department · level</span><span class="v">@(student.Department.DeptName) · @(student.StudentAcademicLevel)</span></div>
+  </section>
+  <section class="doc-section" style="margin-top:0">
+    <h2>This semester</h2>
+    <div class="doc-row"><span class="k">Registered courses</span><span class="v">@(rows.Count())</span></div>
+    <div class="doc-row"><span class="k">Credit hours</span><span class="v">@(credits)</span></div>
+    <div class="doc-row"><span class="k">GPA · completed hours</span><span class="v">@(student.StudentGpa != null ? Php.NumberFormat((double)student.StudentGpa, 2) : "—") · @(student.StudentCompletedHours ?? 0)</span></div>
+  </section>
+</div>
+<section class="doc-section">
+  <h2>Registered courses</h2>
+  <table class="doc-table"><tr><th>Course</th><th>Section</th><th>Days</th><th>Time</th><th>Room</th><th>Instructor</th><th>Credits</th><th>Added by</th></tr>
+@{ var __f4 = Php.Each(rows).ToList(); }
+@if (__f4.Count > 0) { foreach (var __it4 in __f4) { var row = __it4.Value; <text>
+@{ (e, req) = Php.Pair(new[] { row["e"], row["request"] }); }
+    <tr><td><b>@(e.Section.Course.CourseCode)</b> @(e.Section.Course.CourseName)</td><td>@(e.Section.SectionNumber)</td>
+      <td style="white-space:nowrap">@(Php.StrReplace("/", " / ", e.Section.SectionDays))</td><td style="white-space:nowrap">@(Php.StrReplace("–", " – ", e.Section.TimeRange))</td>
+      <td style="white-space:nowrap">@(e.Section.SectionRoom)</td><td>@(e.Section.SectionInstructor)</td><td>@(e.Section.Course.CourseCreditHours)</td>
+      <td>@(req ? req.Number : (e.Coordinator ? e.Coordinator.FullName : "Registration"))</td></tr>
+</text> } } else { <text>
+    <tr><td colspan="8">No course is registered for semester @(Php.Config("jicrss.semester")).</td></tr>
+</text> }
+    <tr class="total"><td colspan="6">Total</td><td>@(credits)</td><td></td></tr>
+  </table>
+</section>
+@if (requests.IsNotEmpty()) { <text>
+<section class="doc-section">
+  <h2>Requests behind this schedule</h2>
+  <table class="doc-table"><tr><th>Request</th><th>Details</th></tr>
+@foreach (var __it5 in Php.Each(requests)) { var r = __it5.Value; <text>
+    <tr><td class="mono" style="font-size:12.5px">@(r.Number)</td><td>@(ScheduleController.BehindLine(r))</td></tr>
+</text> }
+  </table>
+</section>
+</text> }
+

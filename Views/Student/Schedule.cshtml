@@ -1,0 +1,64 @@
+
+@{
+    dynamic credits = Php.V(Model, ViewData, "credits");
+    dynamic latest = Php.V(Model, ViewData, "latest");
+    dynamic requests = Php.V(Model, ViewData, "requests");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+@{ dynamic e = null; dynamic lr = null; dynamic req = null; }
+
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "My schedule"; }
+@{ Func<dynamic, object> __s1 = @<text><b>My schedule</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Semester @(Php.Config("jicrss.semester")) registration </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><span class="badge b-ok"><i class="bi bi-check-circle"></i> @(credits) credit hours registered</span><a href="@(Php.Route(Url, "student.schedule.print"))" target="_blank" rel="noopener" class="btn btn-out"><i class="bi bi-printer"></i> Print</a></text>; ViewData["Actions"] = __s3; }
+
+@if (latest) { <text>
+@{ lr = latest["request"]; }
+<div class="alert-ok" style="margin-bottom:22px">
+      <i class="bi bi-check-circle-fill" style="font-size:17px"></i>
+      <div><strong>@(latest["e"].Section.Course.Label) has been added to your schedule.</strong><br>
+        Applied by @(latest["e"].Coordinator?.FullName) on @(latest["e"].EnrollRegisteredDate.Format("d M Y")) from request @(lr.Number).</div></div>
+</text> }
+    <div class="panel">
+      <div class="ph"><h4 style="font-size:16px">Registered courses</h4>
+        <span style="font-size:13px;color:var(--slate-400)">@(rows.Count()) @(Str.Plural("course", rows.Count())) · @(credits) credit hours</span></div>
+      <div class="md-table-scroll"><table>
+        <tr><th>Course</th><th>Section</th><th>Days</th><th>Time</th><th>Room</th>
+            <th>Credits</th><th>Added by</th></tr>
+@{ var __f4 = Php.Each(rows).ToList(); }
+@if (__f4.Count > 0) { foreach (var __it4 in __f4) { var row = __it4.Value; <text>
+@{ (e, req) = Php.Pair(new[] { row["e"], row["request"] }); }
+        <tr @Html.Raw(latest && latest["e"].Equals(e) ? " style=\"background:var(--emerald-50)\" " : "")>
+          <td><strong>@(e.Section.Course.CourseCode)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(e.Section.Course.CourseName)</span></td>
+          <td>@(e.Section.SectionNumber)</td><td>@(Php.StrReplace("/", " / ", e.Section.SectionDays))</td><td>@(Php.StrReplace("–", " – ", e.Section.TimeRange))</td><td>@(e.Section.SectionRoom)</td><td>@(e.Section.Course.CourseCreditHours)</td>
+          <td>@if (req) { <text><span class="badge @(req.IsSpecial() ? "b-ok" : "b-done")">@(req.Number)</span></text> } else if (e.Coordinator) { <text>@(e.Coordinator.FullName)</text> } else { <text> Registration </text> }</td></tr>
+</text> } } else { <text>
+        <tr><td colspan="7" style="color:var(--slate-400)">No course is registered for semester @(Php.Config("jicrss.semester")) yet.</td></tr>
+</text> }
+      </table></div>
+    </div>
+    <div class="g2" style="margin-top:20px">
+      <div class="panel pp">
+        <h4 style="font-size:15px;margin-bottom:14px">This semester</h4>
+        <div class="srow"><span class="k">Registered courses</span><span class="v">@(rows.Count())</span></div>
+        <div class="srow"><span class="k">Credit hours</span><span class="v">@(credits)</span></div>
+        <div class="srow"><span class="k">Completed hours</span><span class="v">@(student.StudentCompletedHours ?? "—")</span></div>
+        <div class="srow"><span class="k">GPA</span><span class="v">@(student.StudentGpa != null ? Php.NumberFormat((double)student.StudentGpa, 2) + " / 4.00" : "—")</span></div>
+      </div>
+      <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)">
+        <h4 style="font-size:15px;margin-bottom:12px">Requests behind this schedule</h4>
+@{ var __f5 = Php.Each(requests).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var r = __it5.Value; <text>
+        <div style="display:flex;gap:10px;padding:8px 0;font-size:13.5px;color:var(--slate)">
+          @if (r.Status == "Completed") { <text><i class="bi bi-check-circle-fill" style="color:var(--green)"></i></text> } else { <text><i class="bi bi-hourglass-split" style="color:var(--gold-700)"></i></text> }
+          <span><strong>@(r.Number)</strong> — @(ScheduleController.BehindLine(r))</span></div>
+</text> } } else { <text>
+        <p style="margin:0;font-size:13.5px;color:var(--slate)">No request has changed this schedule yet.</p>
+</text> }
+      </div>
+    </div>
+

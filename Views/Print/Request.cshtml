@@ -1,0 +1,80 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+@{ dynamic p = null; dynamic s = null; dynamic sec = null; dynamic special = null; dynamic statusLabel = null; }
+
+@{ Layout = "~/Views/Shared/_PrintLayout.cshtml"; }
+@{
+special = r.IsSpecial();s = r.Student;p = r.Prefix;sec = x => x ? x.SectionNumber + " · " + x.SectionDays + " " + x.TimeRange + " · " + x.SectionRoom : "—";(statusLabel) = Php.Pair(StatusBadge.For(r, "coordinator"));
+}
+@{ ViewData["Title"] = "Request " + r.Number; }
+@{ Func<dynamic, object> __s1 = @<text>@(r.Number)</text>; ViewData["Ref"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(special ? r.SreqCaseType : StudentRequests.CaseLabel(r)) — @(r.Course.CourseCode)</text>; ViewData["DocTitle"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text>@(special ? "Special request" : "Normal request") · status: <b>@(statusLabel)</b> · submitted @(r.Get(p + "_submitted_date")?.Format("d M Y, H:i"))</text>; ViewData["DocSubtitle"] = __s3; }
+
+<div class="doc-grid">
+  <section class="doc-section">
+    <h2>Student</h2>
+    <div class="doc-row"><span class="k">Name</span><span class="v">@(s.FullName)</span></div>
+    <div class="doc-row"><span class="k">University ID</span><span class="v">@(s.StudentUniversityId)</span></div>
+    <div class="doc-row"><span class="k">Department</span><span class="v">@(s.Department.DeptName)</span></div>
+    <div class="doc-row"><span class="k">Level · GPA · hours</span><span class="v">@(s.StudentAcademicLevel) · @(s.StudentGpa != null ? Php.NumberFormat((double)s.StudentGpa, 2) : "—") · @(s.StudentCompletedHours ?? 0)</span></div>
+  </section>
+  <section class="doc-section">
+    <h2>Request</h2>
+    <div class="doc-row"><span class="k">Number</span><span class="v mono">@(r.Number)</span></div>
+    <div class="doc-row"><span class="k">Course</span><span class="v">@(r.Course.Label)</span></div>
+@if (special) { <text>
+    <div class="doc-row"><span class="k">Case type</span><span class="v">@(r.SreqCaseType)</span></div>
+</text> } else { <text>
+    <div class="doc-row"><span class="k">Reason</span><span class="v">@(r.NreqReason)</span></div>
+    <div class="doc-row"><span class="k">Section requested</span><span class="v">@(sec(r.RequestedSection))</span></div>
+</text> }
+    <div class="doc-row"><span class="k">Status</span><span class="v">@(statusLabel)@if (r.Get(p + "_closed_date")) { <text> · closed @(r.Get(p + "_closed_date").Format("d M Y"))</text> }</span></div>
+  </section>
+</div>
+<section class="doc-section">
+  <h2>Description by the student</h2>
+  <p class="doc-text">@(r.Get(p + "_description"))</p>
+</section>
+@if (special && r.Documents.IsNotEmpty()) { <text>
+<section class="doc-section">
+  <h2>Supporting documents</h2>
+  <table class="doc-table"><tr><th>File</th><th>Type</th><th>Size</th><th>Uploaded</th></tr>
+@foreach (var __it4 in Php.Each(r.Documents)) { var d = __it4.Value; <text>
+    <tr><td>@(d.DocFileName)</td><td>@(Php.Strtoupper(d.DocFileType))</td><td>@(d.SizeLabel)</td><td>@(d.DocUploadDate.Format("d M Y"))</td></tr>
+</text> }
+  </table>
+</section>
+</text> }
+@if (special && (r.SreqAdvisorDecision || r.SreqHodDecision)) { <text>
+<section class="doc-section">
+  <h2>Signed decisions</h2>
+  <div class="doc-sigs">
+@foreach (var __it5 in Php.Each(new[] { new[] { "advisor", r.Advisor, "Academic Advisor", r.SreqAdvisorDecision, r.SreqAdvisorDecisionDate, r.SreqAdvisorComment }, new[] { "hod", r.Hod, "Head of Department", r.SreqHodDecision, r.SreqHodDecisionDate, r.SreqHodComment } })) { var role = __it5.Value[0]; var who = __it5.Value[1]; var label = __it5.Value[2]; var dec = __it5.Value[3]; var date = __it5.Value[4]; var comment = __it5.Value[5]; <text>
+@if (dec && who) { <text>
+    <div>
+      <p class="doc-text" style="margin-bottom:6px"><b>@(dec)</b> by the @(Php.Strtolower(label))@if (comment) { <text> — @(comment)</text> }</p>
+      @await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = who.FullName, ["role"] = label, ["date"] = date, ["certificate"] = Signature.Certificate(role, who) })
+    </div>
+</text> }
+</text> }
+  </div>
+</section>
+</text> }
+@if (r.Get(p + "_coordinator_comment")) { <text>
+<section class="doc-section">
+  <h2>Note of the scheduling coordinator</h2>
+  <p class="doc-text">@(r.Get(p + "_coordinator_comment"))@if (r.Coordinator) { <text> — @(r.Coordinator.FullName)</text> }</p>
+</section>
+</text> }
+<section class="doc-section">
+  <h2>Status history</h2>
+  <table class="doc-table"><tr><th>Date</th><th>Change</th><th>By</th><th>Note</th></tr>
+@foreach (var __it6 in Php.Each(r.History)) { var h = __it6.Value; <text>
+    <tr><td style="white-space:nowrap">@(h.HistChangeDate.Format("d M Y, H:i"))</td><td>@(h.HistOldStatus ? h.HistOldStatus + " → " : "")@(h.HistNewStatus)</td><td>@(h.HistChangedByRole)</td><td>@(h.HistNote)</td></tr>
+</text> }
+  </table>
+</section>
+

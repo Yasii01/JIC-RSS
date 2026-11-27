@@ -1,0 +1,74 @@
+
+@{
+    dynamic courses = Php.V(Model, ViewData, "courses");
+    dynamic draft = Php.V(Model, ViewData, "draft");
+}
+@{ dynamic bad = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Add course"; }
+@{ Func<dynamic, object> __s1 = @<text>Dashboard / New request / <b>Add course</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Add a course to my registration </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text>@if (draft) { <text><button type="submit" form="delete-draft" class="btn btn-dang-o">Delete draft</button></text> }<button type="submit" form="request-form" name="action" value="draft" class="btn btn-out">Save as draft</button></text>; ViewData["Actions"] = __s3; }
+
+@{ bad = Php.Collect(new[] { "course_id", "requested_section_id", "reason", "description" }).Where(f => Html.ErrorHas(f)).Count(); }
+@await Html.PartialAsync("~/Views/Student/Partials/_Stepper.cshtml", Props.Merge(Model, new Props { ["step"] = 2 }))@if (bad) { <text><div class="alert-bad" style="margin-bottom:20px">
+      <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+      <div><strong>The request was not sent — @(bad) @(bad == 1 ? "field needs" : "fields need") your attention.</strong><br>
+        Mandatory fields must be filled before a request can be submitted.</div></div>
+</text> }
+    <form method="POST" action="@(Php.Route(Url, "student.requests.new.normal.save"))" id="request-form" class="rs-stack" style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+      @Html.AntiForgeryToken()
+      @if (draft) { <text><input type="hidden" name="draft" value="@(draft.NreqId)"></text> }
+      <div class="panel pp">
+        <div class="d-flex align-items-center gap-2" style="margin-bottom:22px">
+          <span class="badge b-new">Normal request · Add course</span>
+          <span style="font-size:13px;color:var(--slate-400)">All fields marked * are required</span></div>
+        @{ Func<dynamic, object> __slot4 = @<text>
+          <option value="">Select the course</option>
+@foreach (var __it1 in Php.Each(courses)) { var c = __it1.Value; <text>
+          <option value="@(c.CourseId)" @((string)TempData.Old("course_id", draft?.CourseId) == (string)c.CourseId ? "selected" : "")>@(c.Label)</option>
+</text> }
+        </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "course_id", ["label"] = "Course to add *", ["wrap"] = "mb-f", ["required"] = true, ["data-rs-course"] = true, ["ok"] = bad > 0, ["hint"] = bad ? null : "Only courses offered by your department this semester are listed.", ["slot"] = __slot4 })
+        <div class="r2 mb-f">
+          @{ Func<dynamic, object> __slot5 = @<text>
+            <option value="">Select a section</option>
+@foreach (var __it1 in Php.Each(courses)) { var c = __it1.Value; <text>
+@foreach (var __it2 in Php.Each(c.Sections)) { var s = __it2.Value; <text>
+            <option value="@(s.SectionId)" data-course="@(c.CourseId)" @(s.IsFull() || s.SectionStatus != "Open" ? "disabled" : "")
+                    @((string)TempData.Old("requested_section_id", draft?.RequestedSectionId) == (string)s.SectionId ? "selected" : "")>@(s.OptionLabel)</option>
+</text> }
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "requested_section_id", ["label"] = "Section *", ["required"] = true, ["data-rs-sections"] = true, ["ok"] = bad > 0, ["slot"] = __slot5 })
+          @{ Func<dynamic, object> __slot6 = @<text>
+            <option value="">Select the reason</option>
+@foreach (var __it1 in Php.Each(NormalRequest.REASONS)) { var reason = __it1.Value; <text>
+            <option @(TempData.Old("reason", draft?.NreqReason) == reason ? "selected" : "")>@(reason)</option>
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "reason", ["label"] = "Reason *", ["required"] = true, ["ok"] = bad > 0, ["slot"] = __slot6 })
+        </div>
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "description", ["label"] = "Describe your situation *", ["wrap"] = "mb-f", ["rows"] = "5", ["counter"] = 500, ["minlength"] = "30", ["required"] = true, ["ok"] = bad > 0, ["value"] = draft?.NreqDescription, ["placeholder"] = "Explain why this course needs to be added to your registration." })
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:26px;
+                    padding-top:22px;border-top:1px solid var(--line)">
+          <a href="@(Php.Route(Url, "student.requests.new"))" class="btn btn-out">Back</a>
+          <button type="submit" name="action" value="review" class="btn btn-g btn-lg">Continue to review</button></div>
+      </div>
+      <div>@await Html.PartialAsync("~/Views/Student/Partials/_Details.cshtml", Model)
+@if (!(bad)) { <text>
+        <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)">
+          <h4 style="font-size:15px;margin-bottom:12px">Before you submit</h4>
+          <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0">
+            A normal request goes straight to the scheduling coordinator of your department. You
+            cannot edit it once it is submitted, but you can cancel it while it is still waiting.</p>
+        </div>
+</text> }
+      </div>
+    </form>
+@if (draft) { <text>
+<form method="POST" action="@(Php.Route(Url, "student.requests.new.delete", new[] { "normal", draft.NreqId }))" id="delete-draft">@Html.AntiForgeryToken() @Html.Method("DELETE")</form>
+</text> }
+

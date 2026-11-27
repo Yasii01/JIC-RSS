@@ -1,0 +1,44 @@
+
+@{
+    dynamic byCase = Php.V(Model, ViewData, "byCase");
+    dynamic @case = Php.V(Model, ViewData, "case");
+    dynamic extra = Php.V(Model, ViewData, "extra");
+    dynamic months = Php.V(Model, ViewData, "months");
+    dynamic periodLabel = Php.V(Model, ViewData, "periodLabel");
+    dynamic scopeCode = Php.V(Model, ViewData, "scopeCode");
+    dynamic scopeTitle = Php.V(Model, ViewData, "scopeTitle");
+    dynamic status = Php.V(Model, ViewData, "status");
+    dynamic sum = Php.V(Model, ViewData, "sum");
+}
+
+@{ Layout = "~/Views/Shared/_PrintLayout.cshtml"; }
+@{ ViewData["Title"] = scopeTitle; }
+@{ Func<dynamic, object> __s1 = @<text>RPT-@(Clock.Now.Format("Ymd"))-@(scopeCode)</text>; ViewData["Ref"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(scopeTitle)</text>; ViewData["DocTitle"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text>Period @(periodLabel) · case type @(@case ?? "all") · status @(status ? HodController.STATUSES[status] : "all")@(extra ? " · " + extra : "")</text>; ViewData["DocSubtitle"] = __s3; }
+
+<section class="doc-section" style="margin-top:0">
+  <h2>Key figures</h2>
+  <table class="doc-table"><tr><th>Requests in the period</th><th>Accepted and applied</th><th>Rejected</th><th>Still open</th><th>Average decision time</th></tr>
+    <tr><td>@(sum["received"])</td><td>@(sum["accepted"])</td><td>@(sum["rejected"])</td><td>@(sum["open"])</td><td>@(sum["avg_days"] != null ? sum["avg_days"] + " days" : "—")</td></tr>
+  </table>
+</section>
+<section class="doc-section">
+  <h2>Requests received per month</h2>
+  <table class="doc-table"><tr>@foreach (var __it4 in Php.Each(months)) { var m = __it4.Value; <text><th>@(m["label"])</th></text> }</tr>
+    <tr>@foreach (var __it5 in Php.Each(months)) { var m = __it5.Value; <text><td>@(m["value"])</td></text> }</tr></table>
+</section>
+<section class="doc-section">
+  <h2>Breakdown by case type</h2>
+  <table class="doc-table"><tr><th>Case type</th><th>Received</th><th>Accepted</th><th>Rejected</th><th>Still open</th><th>Average decision time</th></tr>
+@{ var __f6 = Php.Each(byCase).ToList(); }
+@if (__f6.Count > 0) { foreach (var __it6 in __f6) { var row = __it6.Value; <text>
+    <tr><td>@(row["case_type"])</td><td>@(row["received"])</td><td>@(row["accepted"])</td><td>@(row["rejected"])</td><td>@(row["open"])</td><td>@(row["avg_days"] != null ? row["avg_days"] + " days" : "—")</td></tr>
+</text> } } else { <text>
+    <tr><td colspan="6">No special request was received in this period.</td></tr>
+</text> }
+    <tr class="total"><td>Total</td><td>@(sum["received"])</td><td>@(sum["accepted"])</td><td>@(sum["rejected"])</td><td>@(sum["open"])</td><td>@(sum["avg_days"] != null ? sum["avg_days"] + " days" : "—")</td></tr>
+  </table>
+  <p class="doc-text" style="margin-top:8px;font-size:11.5px;color:var(--slate-400)">Source: request status history — every figure is computed from the recorded status changes.</p>
+</section>
+

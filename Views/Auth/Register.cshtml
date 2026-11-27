@@ -1,0 +1,73 @@
+
+@{
+    dynamic departments = Php.V(Model, ViewData, "departments");
+    dynamic l = Php.V(Model, ViewData, "l");
+}
+@{ dynamic bad = null; }
+
+
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; ViewData["siteHead"] = true; }
+@{ ViewData["Title"] = "Create account"; }
+
+@{ bad = Php.Collect(new[] { "first_name", "last_name", "university_id", "phone", "email", "dept_id", "academic_level", "password", "password_confirmation", "terms" }).Where(f => Html.ErrorHas(f)).Count(); }
+<div style="background:var(--mint-50);padding:66px 0 92px">
+  <div class="shell rs-fluid" style="width:800px">
+    <div style="text-align:center;margin-bottom:38px">
+      <span class="eyebrow">Student registration</span>
+      <h2 class="h-sec" style="font-size:40px">Create your JIC RSS account</h2>
+      <p class="lead" style="font-size:15.5px">
+        Your details must match the records of the registration office.</p>
+    </div>
+@if (bad) { <text>
+    <div class="alert-bad" style="margin-bottom:26px">
+      <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+      <div><strong>@(bad) @(bad == 1 ? "field needs" : "fields need") your attention.</strong><br>
+        The account was not created. Correct the highlighted fields and submit again.</div></div>
+</text> }
+    <form method="POST" action="@(Php.Route(Url, "register.store"))" class="auth-card" style="padding:46px">
+      @Html.AntiForgeryToken()
+      <p style="font-weight:800;font-size:16.5px;margin:0 0 24px">Personal information</p>
+      <div class="f2 mb-f">
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "first_name", ["label"] = "First name", ["placeholder"] = "e.g. Shahad", ["required"] = true, ["maxlength"] = "50", ["autocomplete"] = "given-name" })
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "last_name", ["label"] = "Last name", ["placeholder"] = "e.g. Alouss", ["required"] = true, ["maxlength"] = "50", ["autocomplete"] = "family-name" })
+      </div>
+      <div class="f2 mb-f">
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "university_id", ["label"] = "University ID", ["placeholder"] = "9 digits, e.g. 431200123", ["required"] = true, ["inputmode"] = "numeric", ["maxlength"] = "9", ["pattern"] = "^[0-9]{9}$", ["oninput"] = "this.value=this.value.replace(/[^0-9]/g,'')" })
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "phone", ["type"] = "tel", ["label"] = "Mobile number", ["placeholder"] = "05X XXX XXXX", ["required"] = true, ["inputmode"] = "numeric", ["maxlength"] = "12", ["pattern"] = RssPhone.HTML_PATTERN, ["autocomplete"] = "tel", ["oninput"] = "this.value=this.value.replace(/[^0-9]/g,'')" })
+      </div>
+      <div class="mb-f">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "email", ["type"] = "email", ["label"] = "University email", ["placeholder"] = "431200123@jic.edu.sa", ["required"] = true, ["pattern"] = "^[0-9]{9}@jic\.edu\.sa$", ["autocomplete"] = "email", ["hint"] = "Only addresses ending in @jic.edu.sa are accepted.", ["data-rs-check"] = "college-email", ["data-rs-ok"] = "Valid college address" })</div>
+      <p style="font-weight:800;font-size:16.5px;margin:34px 0 24px">Academic information</p>
+      <div class="f2 mb-f">
+        @{ Func<dynamic, object> __slot1 = @<text>
+          <option value="">Select your department</option>
+@foreach (var __it1 in Php.Each(departments)) { var d = __it1.Value; <text>
+          <option value="@(d.DeptId)" @((string)TempData.Old("dept_id") == (string)d.DeptId ? "selected" : "")>@(d.DeptName)</option>
+</text> }
+        </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "dept_id", ["label"] = "Department", ["required"] = true, ["slot"] = __slot1 })
+        @{ Func<dynamic, object> __slot2 = @<text>
+          <option value="">Select your level</option>
+@for (l = 1;l <= 10;l++) { <text>
+          <option value="@(l)" @((string)TempData.Old("academic_level") == (string)l ? "selected" : "")>Level @(l)</option>
+</text> }
+        </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "academic_level", ["label"] = "Academic level", ["required"] = true, ["slot"] = __slot2 })
+      </div>
+      <p style="font-weight:800;font-size:16.5px;margin:34px 0 24px">Password</p>
+      <div class="f2 mb-f">
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "password", ["type"] = "password", ["label"] = "Password", ["placeholder"] = "At least 8 characters", ["required"] = true, ["minlength"] = "8", ["pattern"] = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$", ["autocomplete"] = "new-password", ["title"] = "Use at least 8 characters with upper and lower case letters and a number." })
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "password_confirmation", ["type"] = "password", ["label"] = "Confirm password", ["placeholder"] = "Repeat the password", ["required"] = true, ["minlength"] = "8", ["autocomplete"] = "new-password", ["data-rs-check"] = "match", ["data-rs-match"] = "password", ["data-rs-ok"] = "Both passwords match" })
+      </div>
+      <label style="font-size:14px;color:var(--slate);display:flex;gap:12px;align-items:flex-start;
+                    margin:28px 0 30px">
+        <input type="checkbox" name="terms" value="1" class="form-check-input @Html.Raw(Html.ErrorHas("terms") ? " is-bad " : "")" @(TempData.Old("terms") ? "checked" : "") required style="margin:3px 0 0">
+        <span>I confirm that the information above is correct, and I accept the terms of use and the
+          privacy policy of the college.@if (Html.ErrorHas("terms")) { var message = Html.ErrorFirst("terms"); <text><span class="err"><i class="bi bi-exclamation-circle-fill"></i> @(message)</span></text> }</span></label>
+      <button type="submit" class="btn btn-g btn-lg btn-block">Create account</button>
+      <p style="text-align:center;font-size:14px;color:var(--slate);margin:22px 0 0">
+        Already have an account?
+        <a href="@(Php.Route(Url, "login"))" style="color:var(--green);font-weight:700;text-decoration:none">Log in</a></p>
+    </form>
+  </div>
+</div>
+

@@ -1,0 +1,42 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = r.SreqNumber; }
+@{ Func<dynamic, object> __s1 = @<text>Special requests / <b>@(r.SreqNumber)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(r.SreqCaseType) — @(r.Course.CourseCode)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="#" class="btn btn-dang-o" data-rs-open="dialog-reject"><i class="bi bi-x-lg"></i> Reject</a><a href="#" class="btn btn-g" data-rs-open="dialog-accept"><i class="bi bi-pen"></i> Accept &amp; sign</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="rs-stack" style="display:grid;grid-template-columns:1fr 380px;gap:20px">
+      <div>
+        <div class="panel" style="margin-bottom:20px">
+          <div class="ph"><div class="d-flex align-items-center gap-3">
+            <span class="mono" style="font-size:16px">@(r.SreqNumber)</span>
+            <span class="badge b-review">Special request</span>
+            @await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "advisor" })</div>
+            <span style="font-size:13px;color:var(--slate-400)">Submitted @(r.SreqSubmittedDate.Format("d M Y · H:i"))</span></div>
+          <div class="pp" style="padding-top:10px">@await Html.PartialAsync("~/Views/Staff/Partials/_Summary.cshtml", Model)</div>
+        </div>
+        @await Html.PartialAsync("~/Views/Staff/Partials/_Documents.cshtml", Model)
+        <form method="POST" action="@(Php.Route(Url, "advisor.requests.accept", r.SreqId))" id="decision-form" class="panel pp">@Html.AntiForgeryToken()
+          <h4 style="font-size:15px;margin-bottom:12px">Your comment</h4>
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "comment", ["id"] = "comment", ["rows"] = "4", ["counter"] = 500, ["counter-note"] = "this comment is visible to the student", ["maxlength"] = "500", ["placeholder"] = "Write the reason for your decision. The student will be able to read it." })
+          <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:20px;
+                      padding-top:20px;border-top:1px solid var(--line)">
+            <a href="#" class="btn btn-dang-o btn-lg" data-rs-open="dialog-reject"><i class="bi bi-x-lg"></i> Reject request</a>
+            <a href="#" class="btn btn-g btn-lg" data-rs-open="dialog-accept"><i class="bi bi-pen"></i> Accept &amp; sign</a></div>
+        </form>
+      </div>
+      <div>@await Html.PartialAsync("~/Views/Staff/Partials/_Record.cshtml", Model)
+        @await Html.PartialAsync("~/Views/Staff/Partials/_Timeline.cshtml", Model)
+      </div>
+    </div>
+@section Modals {
+@await Html.PartialAsync("~/Views/Staff/Partials/_DialogAccept.cshtml", Model)
+@await Html.PartialAsync("~/Views/Staff/Partials/_DialogReject.cshtml", Props.Merge(Model, new Props { ["action"] = Php.Route(Url, "advisor.requests.reject", r.SreqId) }))
+}
+

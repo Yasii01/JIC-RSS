@@ -1,0 +1,49 @@
+
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "New request"; }
+@{ Func<dynamic, object> __s1 = @<text>Dashboard / <b>New request</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Create a registration request </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "student.dashboard"))" class="btn btn-out">Cancel</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Student/Partials/_Stepper.cshtml", Props.Merge(Model, new Props { ["step"] = 1 }))<div class="panel pp">
+      <h4 style="font-size:18px;margin-bottom:6px">What kind of help do you need?</h4>
+      <p style="font-size:14px;color:var(--slate);margin:0 0 26px">
+        The type you choose decides who reviews your request and how long it takes.</p>
+      <div class="g2">
+        <a href="@(Php.Route(Url, "student.requests.new.normal"))" class="choice">
+          <div class="choice-ic" style="background:var(--mint-50);color:var(--green)">
+            <i class="bi bi-journal-plus"></i></div>
+          <h4 style="font-size:19px;margin-bottom:8px">Normal request — Add course</h4>
+          <p style="font-size:14px;color:var(--slate);line-height:1.65;margin:0">
+            You need a course added to your registration for this semester. It goes straight to the
+            scheduling coordinator of your department, who registers you and updates your schedule.</p>
+          <div class="chain"><span>You</span>
+            <i class="bi bi-arrow-right" style="color:var(--slate-400)"></i>
+            <span>Scheduling coordinator</span></div>
+          <p style="font-size:13px;color:var(--slate-400);margin:16px 0 0">
+            <i class="bi bi-clock"></i> Usually answered within 2 working days</p>
+        </a>
+        <a href="@(Php.Route(Url, "student.requests.new.special"))" class="choice">
+          <div class="choice-ic" style="background:var(--gold-50);color:var(--gold-700)">
+            <i class="bi bi-file-earmark-medical"></i></div>
+          <h4 style="font-size:19px;margin-bottom:8px">Special request — Exceptional case</h4>
+          <p style="font-size:14px;color:var(--slate);line-height:1.65;margin:0">
+            A <strong>Prerequisite Exemption Form</strong> or a <strong>Course Substitution</strong>.
+            Supporting documents are required, and two people sign the decision.</p>
+          <div class="chain"><span>You</span>
+            <i class="bi bi-arrow-right" style="color:var(--slate-400)"></i><span>Advisor</span>
+            <i class="bi bi-arrow-right" style="color:var(--slate-400)"></i><span>Head of dept.</span>
+            <i class="bi bi-arrow-right" style="color:var(--slate-400)"></i><span>Coordinator</span></div>
+          <p style="font-size:13px;color:var(--slate-400);margin:16px 0 0">
+            <i class="bi bi-clock"></i> Usually answered within 5 working days</p>
+        </a>
+      </div>
+      <div class="alert-info" style="margin-top:24px">
+        <i class="bi bi-info-circle-fill" style="font-size:16px"></i>
+        <div>Not sure which one to pick? Choose <strong>Normal</strong> if you simply want a course
+          added. Anything that needs academic approval is a <strong>Special</strong> request.</div>
+      </div>
+    </div>
+

@@ -1,0 +1,37 @@
+
+@{
+    dynamic counts = Php.V(Model, ViewData, "counts");
+    dynamic q = Php.V(Model, ViewData, "q");
+    dynamic role = Php.V(Model, ViewData, "role");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+    dynamic type = Php.V(Model, ViewData, "type");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Activity log"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Activity log</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Every status change, newest first </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><span class="chipf">@(rows.Total) @(Str.Plural("entry", rows.Total))</span></text>; ViewData["Actions"] = __s3; }
+
+<form method="GET" action="@(Php.Route(Url, "admin.activity"))" class="d-flex justify-content-between align-items-center" style="margin-bottom:18px">
+      <div class="d-flex gap-2">
+@foreach (var __it4 in Php.Each(new Props { [""] = "All", ["Special"] = "Special", ["Normal"] = "Normal" })) { var key = __it4.Key; var label = __it4.Value; <text>
+        <a href="@(Php.Route(Url, "admin.activity", Php.ArrayFilterAssoc(new Props { ["type"] = key ?? null, ["role"] = role, ["q"] = q ?? null })))" class="chipf@((type ?? "") == key ? " on" : "")">@(label) · @(counts[key ?? "all"])</a>
+</text> }
+        <label class="chipf@(role ? " on" : "")">By: @(role ?? "Everyone")<select name="role" onchange="this.form.submit()" aria-label="Changed by">
+          <option value="">Everyone</option>
+@foreach (var __it5 in Php.Each(RequestStatusHistory.ROLES)) { var r = __it5.Value; <text>
+          <option @(role == r ? "selected" : "")>@(r)</option>
+</text> }
+        </select></label>
+        @if (type) { <text><input type="hidden" name="type" value="@(type)"></text> }
+      </div>
+      <div class="searchbox"@Html.Raw(q != "" ? " style=\"border-color:var(--green);color:var(--charcoal)\"" : "")><i class="bi bi-search"></i>
+        <input type="search" name="q" value="@(q)" placeholder="Search by request number" aria-label="Search by request number"></div>
+    </form>
+    <div class="panel pp">
+      @await Html.PartialAsync("~/Views/Admin/Partials/_ActivityItems.cshtml", Props.Merge(Model, new Props { ["items"] = rows }))
+    </div>
+    @await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", Props.Merge(Model, new Props { ["paginator"] = rows, ["noun"] = Str.Plural("entry", rows.Total) }))
+

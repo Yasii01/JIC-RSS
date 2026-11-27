@@ -1,0 +1,15 @@
+
+@{
+    dynamic timeline = Php.V(Model, ViewData, "timeline");
+}
+
+<div class="panel pp">
+          <h4 style="font-size:15px;margin-bottom:18px">Status history</h4>
+          <div class="tl">
+@foreach (var __it1 in Php.Each(timeline)) { var t = __it1.Value; <text>
+            <div class="tl-i"><span class="tl-d d-@(t["state"])"><i class="bi @(t["icon"])"></i></span>
+              <p style="margin:0;font-size:14px;font-weight:800@(t["state"] == "todo" ? ";color:var(--slate-400)" : "")">@(t["title"])</p>
+              <p style="margin:3px 0 0;font-size:12.5px;color:var(--slate-400)">@(t["meta"])</p></div>
+</text> }
+          </div>
+        </div>

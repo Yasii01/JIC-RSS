@@ -1,0 +1,77 @@
+
+@{
+    dynamic chosen = Php.V(Model, ViewData, "chosen");
+    dynamic credits = Php.V(Model, ViewData, "credits");
+    dynamic current = Php.V(Model, ViewData, "current");
+    dynamic r = Php.V(Model, ViewData, "r");
+    dynamic sections = Php.V(Model, ViewData, "sections");
+}
+@{ dynamic course = null; dynamic info = null; dynamic note = null; dynamic pick = null; dynamic what = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+what = new Props { ["Prerequisite Exemption Form"] = "exemption", ["Course Substitution"] = "substitution", ["Credit Overload"] = "overload", ["Graduation Exception"] = "exception", ["Late Withdrawal"] = "withdrawal" }new[] { r.SreqCaseType } ?? "request";pick = sections.FirstOrDefault(x => (string)x["s"].SectionId == (string)chosen);info = x => x ? "Section " + x["s"].SectionNumber + " has " + x["free"] + " free " + Str.Plural("seat", x["free"]) + (x["clash"] ? " but clashes with " + Php.Implode(", ", x["clash"]) + "." : " and no clash with the student's current schedule.") : "Choose a section with a free seat.";note = x => x ? "You have been registered in " + r.Course.CourseCode + " section " + x["s"].SectionNumber + ". The course now appears in your schedule for semester " + Php.Config("jicrss.semester") + "." : "";course = r.Course.CourseCreditHours;
+}
+@{ ViewData["Title"] = "Apply " + r.SreqNumber; }
+@{ Func<dynamic, object> __s1 = @<text>Accepted requests / <b>@(r.SreqNumber)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Apply the @(what) — @(r.Student.FullName)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "coordinator.accepted"))" class="btn btn-out">Back</a>@if (r.SreqStatus == "Accepted") { <text><button type="submit" form="apply-form" name="action" value="complete" class="btn btn-g"><i class="bi bi-calendar2-check"></i> Register &amp; complete</button></text> } </text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="rs-stack" style="display:grid;grid-template-columns:1fr 380px;gap:20px">
+      <div>
+@if (r.SreqStatus == "Accepted") { <text>
+        <form method="POST" action="@(Php.Route(Url, "coordinator.special.store", r.SreqId))" id="apply-form" class="panel pp" style="margin-bottom:20px">@Html.AntiForgeryToken()
+          <h4 style="font-size:16px;margin-bottom:16px">Register the student</h4>
+          <div class="r2 mb-f">
+            <div><label class="form-label" for="course">Course</label>
+              <select id="course" class="form-select is-ok" aria-readonly="true"><option>@(r.Course.Label)</option></select></div>
+            @{ Func<dynamic, object> __slot4 = @<text>
+              <option value="">Select a section</option>
+@foreach (var __it1 in Php.Each(sections)) { var x = __it1.Value; <text>
+              <option value="@(x["s"].SectionId)" @((string)chosen == (string)x["s"].SectionId ? "selected" : "") @(!x["open"] ? "disabled" : "")
+                      data-info="@(info(x))" data-note="@(note(x))">@(x["s"].OptionLabel)</option>
+</text> }
+            </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "section_id", ["label"] = "Section to register *", ["required"] = true, ["ok"] = pick && pick["open"], ["data-rs-section-info"] = "section-info", ["slot"] = __slot4 })
+          </div>
+          <div class="alert-info"><i class="bi bi-info-circle-fill" style="font-size:16px"></i>
+            <div id="section-info">@(info(pick))</div></div>
+          <div class="mb-f" style="margin-top:18px">@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "coordinator_comment", ["label"] = "Note for the student", ["rows"] = "3", ["maxlength"] = "500", ["value"] = r.SreqCoordinatorComment ?? note(pick), ["data-rs-autonote"] = $"{r.SreqCoordinatorComment ? "" : "1"}" })</div>
+          <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:16px;
+                      padding-top:20px;border-top:1px solid var(--line)">
+            <button type="submit" name="action" value="save" class="btn btn-out" formnovalidate>Save without completing</button>
+            <button type="submit" name="action" value="complete" class="btn btn-g btn-lg"><i class="bi bi-calendar2-check"></i>
+              Register &amp; complete</button></div>
+        </form>
+</text> } else { <text>
+        <div class="panel pp" style="margin-bottom:20px">
+          <h4 style="font-size:16px;margin-bottom:16px">Applied to the schedule</h4>
+          <div class="srow"><span class="k">Request</span><span class="v mono">@(r.SreqNumber)</span></div>
+          <div class="srow"><span class="k">Final decision</span><span class="v"><span class="badge b-done">Completed</span></span></div>
+          <div class="srow"><span class="k">Applied by</span><span class="v">@(r.Coordinator?.FullName) · @(r.SreqClosedDate?.Format("d M Y, H:i"))</span></div>
+          <div class="srow" style="align-items:flex-start"><span class="k">Note for the student</span>
+            <span class="v" style="font-weight:400;line-height:1.65">@(r.SreqCoordinatorComment ?? "—")</span></div>
+        </div>
+</text> }
+        <div class="panel pp">
+          <h4 style="font-size:15px;margin-bottom:14px">The signed form</h4>
+          @await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = r.Advisor.FullName, ["role"] = "Academic Advisor", ["date"] = r.SreqAdvisorDecisionDate, ["certificate"] = Signature.Certificate("advisor", r.Advisor) })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = r.Hod.FullName, ["role"] = "Head of Department", ["date"] = r.SreqHodDecisionDate, ["certificate"] = Signature.Certificate("hod", r.Hod) })
+        </div>
+      </div>
+      <div>@await Html.PartialAsync("~/Views/Staff/Partials/_Record.cshtml", Model)
+        <div class="panel pp">
+          <h4 style="font-size:15px;margin-bottom:14px">Current schedule</h4>
+@{ var __f5 = Php.Each(current).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var e = __it5.Value; <text>
+          <div class="srow"><span class="k">@(e.Section.Course.CourseCode)</span><span class="v">Sec @(e.Section.SectionNumber)</span></div>
+</text> } } else { <text>
+          <div class="srow"><span class="k">No course registered yet</span><span class="v">—</span></div>
+</text> }
+          <div class="srow"><span class="k">Credit hours</span><span class="v">@(credits)@if (r.SreqStatus == "Accepted") { <text> → @(credits + course)</text> }</span></div>
+        </div>
+      </div>
+    </div>
+

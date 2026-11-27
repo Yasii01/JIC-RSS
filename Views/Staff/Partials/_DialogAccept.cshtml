@@ -1,0 +1,32 @@
+
+@{
+    dynamic head = Php.V(Model, ViewData, "head");
+    dynamic me = Php.V(Model, ViewData, "me");
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+<div class="rs-modal" id="dialog-accept" @Html.Raw(!(Html.ErrorHas("signature_confirm") && TempData.Old("rejection_reason") == null) ? " hidden " : "")>
+<div class="backdrop"></div><div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-pen-fill"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Accept and sign request @(r.SreqNumber)?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        Your digital signature will be attached to the @(r.SreqCaseType) and the request
+        will move to <strong>@(head?.FullName ?? "the head of department")</strong> for the final decision.</p>
+    </div>
+    <div class="modal-body">
+@await Html.PartialAsync("~/Views/Shared/Components/_SignaturePad.cshtml", new Props { ["name"] = me.FullName, ["role"] = "Academic Advisor · " + r.Student.Department.DeptName, ["certificate"] = Signature.Certificate("advisor", me) })
+      <label style="font-size:14px;color:var(--slate);display:flex;gap:11px;align-items:flex-start;
+                    margin:18px 0 0">
+        <input type="checkbox" name="signature_confirm" value="1" form="decision-form" required class="form-check-input @Html.Raw(Html.ErrorHas("signature_confirm") ? " is-bad " : "")" style="margin:3px 0 0">
+        <span>I confirm this decision and authorise my digital signature to be applied to the
+          document.@if (Html.ErrorHas("signature_confirm")) { var message = Html.ErrorFirst("signature_confirm"); <text><span class="err"><i class="bi bi-exclamation-circle-fill"></i> @(message)</span></text> }</span></label>
+      <div class="alert-info" style="margin-top:16px">
+        <i class="bi bi-info-circle-fill" style="font-size:16px"></i>
+        <div>Once signed the decision cannot be changed. The student is notified immediately.</div></div>
+    </div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Cancel</a>
+      <button type="submit" form="decision-form" class="btn btn-ok btn-lg"><i class="bi bi-pen-fill"></i> Sign and send</button></div>
+  </div></div>

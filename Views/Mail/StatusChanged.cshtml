@@ -1,0 +1,17 @@
+
+@{
+    dynamic history = Php.V(Model, ViewData, "history");
+    dynamic request = Php.V(Model, ViewData, "request");
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+Dear @(student.StudentFname),
+
+Your @(Php.Strtolower(request.Type)) request @(request.Number) is now: @(history.HistNewStatus).
+@if (history.HistNote) { <text>
+
+@(history.HistNote)
+</text> }
+
+Follow it in JIC RSS: @(Url.Content("~" + "/student/requests/" + request.TypeSlug + "/" + request.Key))
+
+JIC Registration Support System

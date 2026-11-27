@@ -1,0 +1,69 @@
+
+@{
+    dynamic kpi = Php.V(Model, ViewData, "kpi");
+    dynamic live = Php.V(Model, ViewData, "live");
+    dynamic today = Php.V(Model, ViewData, "today");
+}
+@{ dynamic mins = null; dynamic wait = null; }
+
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+wait = t => Php.Max(0, (int)Php.Floor(t.TicketJoinTime.DiffInMinutes(t.TicketCallTime ?? Clock.Now)));mins = n => n >= 60 ? Php.Intdiv(n, 60) + " h " + (n % 60) + " min" : n + " min";
+}
+@{ ViewData["Title"] = "Virtual queue"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Virtual queue</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Students waiting today </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><form method="POST" action="@(Php.Route(Url, "coordinator.queue.next"))" style="margin:0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-g"><i class="bi bi-megaphone"></i> Call next</button></form></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div id="queue-live" data-rs-refresh="30">
+    <div class="g4" style="margin-bottom:20px">
+      <div class="kpi"><div class="ico" style="background:var(--gold-50);color:var(--gold-700)">
+        <i class="bi bi-people-fill"></i></div><p class="n">@(kpi["waiting"])</p><p class="c">Waiting now</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--mint-50);color:var(--green)">
+        <i class="bi bi-megaphone"></i></div><p class="n">@(kpi["called"])</p><p class="c">Called to the desk</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-check2-circle"></i></div><p class="n">@(kpi["served"])</p><p class="c">Served today</p></div>
+      <div class="kpi"><div class="ico" style="background:#EDF1F0;color:var(--slate)">
+        <i class="bi bi-stopwatch"></i></div><p class="n">@(kpi["avg"] != null ? kpi["avg"] + " min" : "—")</p><p class="c">Average handling time</p></div>
+    </div>
+    <div class="panel" style="margin-bottom:20px">
+      <div class="ph"><h4 style="font-size:16px">Students in the queue</h4>
+        <span style="font-size:13px;color:var(--slate-400)">Updates every 30 seconds · @(Clock.Now.Format("H:i"))</span></div>
+      <div class="md-table-scroll"><table>
+        <tr><th>Ticket</th><th>Student</th><th>Reason</th><th>Joined</th><th>Waiting time</th><th>Status</th><th></th></tr>
+@{ var __f4 = Php.Each(live).ToList(); }
+@if (__f4.Count > 0) { foreach (var __it4 in __f4) { var t = __it4.Value; <text>
+        <tr><td class="mono">@(t.TicketNumber)</td>
+          <td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.Avatar(t.Student))">@(t.Student.Initials)</span>
+            <div><strong>@(t.Student.FullName)</strong><br>
+            <span style="font-size:12.5px;color:var(--slate-400)">@(t.Student.StudentUniversityId) · Level @(t.Student.StudentAcademicLevel)</span></div></div></td>
+          <td>@(t.TicketReason)</td><td>@(t.TicketJoinTime.Format("H:i"))</td><td>@(mins(wait(t)))</td>
+          <td>@if (t.TicketStatus == "Called") { <text><span class="badge b-new">Called</span></text> } else { <text><span class="badge b-review">Waiting</span></text> }</td>
+          <td>@if (t.TicketStatus == "Called") { <text><div class="d-flex gap-2">
+            <form method="POST" action="@(Php.Route(Url, "coordinator.queue.close", t.TicketId))" style="margin:0">@Html.AntiForgeryToken()<input type="hidden" name="outcome" value="Served"><button type="submit" class="btn btn-out" style="padding:7px 14px;font-size:13px">Served</button></form>
+            <form method="POST" action="@(Php.Route(Url, "coordinator.queue.close", t.TicketId))" style="margin:0">@Html.AntiForgeryToken()<input type="hidden" name="outcome" value="No Show"><button type="submit" class="btn btn-dang-o" style="padding:7px 14px;font-size:13px">No show</button></form></div></text> }</td></tr>
+</text> } } else { <text>
+        <tr><td colspan="7" style="color:var(--slate-400)">Nobody is waiting. New tickets appear here automatically.</td></tr>
+</text> }
+      </table></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h4 style="font-size:16px">Earlier today</h4>
+        <span style="font-size:13px;color:var(--slate-400)">@(today.Count()) @(Str.Plural("ticket", today.Count()))</span></div>
+      <div class="md-table-scroll"><table>
+        <tr><th>Ticket</th><th>Student</th><th>Reason</th><th>Joined</th><th>Ended</th><th>Outcome</th></tr>
+@{ var __f5 = Php.Each(today).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var t = __it5.Value; <text>
+        <tr><td class="mono">@(t.TicketNumber)</td><td><strong>@(t.Student.FullName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(t.Student.StudentUniversityId)</span></td>
+          <td>@(t.TicketReason)</td><td>@(t.TicketJoinTime.Format("H:i"))</td><td>@(t.TicketEndTime?.Format("H:i") ?? "—")</td>
+          <td><span class="badge @(new Props { ["Served"] = "b-ok", ["No Show"] = "b-bad" }new[] { t.TicketStatus } ?? "b-done")">@(t.TicketStatus)</span></td></tr>
+</text> } } else { <text>
+        <tr><td colspan="6" style="color:var(--slate-400)">No ticket has been closed today yet.</td></tr>
+</text> }
+      </table></div>
+    </div>
+</div>
+

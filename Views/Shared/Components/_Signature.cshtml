@@ -1,0 +1,19 @@
+
+
+
+@{
+    dynamic name = Model.Get<object>("name", null);
+    dynamic role = Model.Get<object>("role", null);
+    dynamic date = Model.Get<object>("date", null);
+    dynamic certificate = Model.Get<object>("certificate", null);
+}
+<div class="sigdoc">
+  <div class="sigdoc-ink">@await Html.PartialAsync("~/Views/Shared/Components/_SignatureInk.cshtml", new Props { ["name"] = name })</div>
+  <div class="sigdoc-rule"></div>
+  <p class="sigdoc-name">@(name)</p>
+  <p class="sigdoc-role">@(role)</p>
+  <div class="sigdoc-meta">
+    <span><i class="bi bi-calendar3"></i> @(Clock.Parse(date).Format("d M Y, H:i"))</span>
+    <span><i class="bi bi-patch-check-fill" style="color:var(--green)"></i> @(certificate)</span>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+
+@{
+    dynamic active = Php.V(Model, ViewData, "active");
+    dynamic advisor = Php.V(Model, ViewData, "advisor");
+    dynamic advisors = Php.V(Model, ViewData, "advisors");
+    dynamic @case = Php.V(Model, ViewData, "case");
+    dynamic period = Php.V(Model, ViewData, "period");
+    dynamic periodLabel = Php.V(Model, ViewData, "periodLabel");
+    dynamic status = Php.V(Model, ViewData, "status");
+}
+
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Reports"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Reports</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Department performance — semester @(Php.Config("jicrss.semester"))</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><span class="chipf"><i class="bi bi-funnel@(active ? "-fill" : "")"></i> @(active ? active + " " + Str.Plural("filter", active) : "Filters")</span><a href="@(Php.Route(Url, "hod.reports.print", Context.Request.Query[].ToString()))" target="_blank" rel="noopener" class="btn btn-out"><i class="bi bi-printer"></i> Print</a><a href="@(Php.Route(Url, "hod.reports.export", Context.Request.Query[].ToString()))" class="btn btn-g"><i class="bi bi-download"></i> Export report</a></text>; ViewData["Actions"] = __s3; }
+
+<form method="GET" action="@(Php.Route(Url, "hod.reports"))" class="d-flex align-items-center gap-2" style="margin-bottom:18px">
+      <span style="font-size:13px;color:var(--slate-400)">Filters:</span>
+      <label class="chipf@(period != "6m" ? " on" : "")">Period: @(periodLabel)<select name="period" onchange="this.form.submit()" aria-label="Period">
+@foreach (var __it4 in Php.Each(HodController.PERIODS)) { var key = __it4.Key; var label = __it4.Value; <text>
+        <option value="@(key)" @(period == key ? "selected" : "")>@(label)</option>
+</text> }
+      </select></label>
+      <label class="chipf@(@case ? " on" : "")">Case type: @(@case ?? "All")<select name="case" onchange="this.form.submit()" aria-label="Case type">
+        <option value="">All</option>
+@foreach (var __it5 in Php.Each(SpecialRequest.CASE_TYPES)) { var c = __it5.Value; <text>
+        <option @(@case == c ? "selected" : "")>@(c)</option>
+</text> }
+      </select></label>
+      <label class="chipf@(advisor ? " on" : "")">Advisor: @(advisor?.FullName ?? "All")<select name="advisor" onchange="this.form.submit()" aria-label="Advisor">
+        <option value="">All</option>
+@foreach (var __it6 in Php.Each(advisors)) { var a = __it6.Value; <text>
+        <option value="@(a.AdvisorId)" @(advisor?.AdvisorId == a.AdvisorId ? "selected" : "")>@(a.FullName)</option>
+</text> }
+      </select></label>
+      <label class="chipf@(status ? " on" : "")">Status: @(status ? HodController.STATUSES[status] : "All")<select name="status" onchange="this.form.submit()" aria-label="Status">
+        <option value="">All</option>
+@foreach (var __it7 in Php.Each(HodController.STATUSES)) { var key = __it7.Key; var label = __it7.Value; <text>
+        <option value="@(key)" @(status == key ? "selected" : "")>@(label)</option>
+</text> }
+      </select></label>
+      <a href="@(Php.Route(Url, "hod.reports"))" style="font-size:13px;font-weight:700;color:var(--emerald);text-decoration:none">Reset</a>
+      <noscript><button type="submit" class="chipf">Apply</button></noscript></form>
+@await Html.PartialAsync("~/Views/Shared/_ReportBody.cshtml", Model)
+

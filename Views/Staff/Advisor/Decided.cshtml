@@ -1,0 +1,45 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = r.SreqNumber; }
+@{ Func<dynamic, object> __s1 = @<text>Special requests / <b>@(r.SreqNumber)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(r.SreqCaseType) — @(r.Course.CourseCode)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "advisor.requests.index"))" class="btn btn-out">Back to the list</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="rs-stack" style="display:grid;grid-template-columns:1fr 380px;gap:20px">
+      <div>
+        <div class="panel" style="margin-bottom:20px">
+          <div class="ph"><div class="d-flex align-items-center gap-3">
+            <span class="mono" style="font-size:16px">@(r.SreqNumber)</span>
+@if (r.SreqAdvisorDecision == "Accepted") { <text>
+            <span class="badge b-ok">Accepted by advisor</span>
+            @await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "coordinator" })
+</text> } else if (r.SreqAdvisorDecision == "Rejected") { <text>
+            <span class="badge b-bad">Rejected by advisor</span>
+</text> } else { <text>
+            @await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "advisor" })
+</text> }
+            </div>
+            <span style="font-size:13px;color:var(--slate-400)">@if (r.SreqAdvisorDecisionDate) { <text>Signed @(r.SreqAdvisorDecisionDate.Format("d M Y · H:i"))</text> } else { <text> Submitted @(r.SreqSubmittedDate.Format("d M Y · H:i"))</text> }</span></div>
+          <div class="pp" style="padding-top:10px">@await Html.PartialAsync("~/Views/Staff/Partials/_Summary.cshtml", Model)</div>
+        </div>
+@if (r.SreqAdvisorDecision) { <text>
+        <div class="panel pp"><h4 style="font-size:15px;margin-bottom:14px">Signed decision</h4>
+          @await Html.PartialAsync("~/Views/Staff/Partials/_Decision.cshtml", Props.Merge(Model, new Props { ["who"] = r.Advisor, ["role"] = "advisor", ["date"] = r.SreqAdvisorDecisionDate, ["decision"] = r.SreqAdvisorDecision, ["comment"] = r.SreqAdvisorComment }))
+@if (r.SreqHodDecision) { <text>
+          <div style="height:12px"></div>
+          @await Html.PartialAsync("~/Views/Staff/Partials/_Decision.cshtml", Props.Merge(Model, new Props { ["who"] = r.Hod, ["role"] = "hod", ["date"] = r.SreqHodDecisionDate, ["decision"] = r.SreqHodDecision, ["comment"] = r.SreqHodComment }))
+</text> }
+        </div>
+</text> } else { <text>
+        @await Html.PartialAsync("~/Views/Staff/Partials/_Documents.cshtml", Props.Merge(Model, new Props { ["mb"] = false }))
+</text> }
+      </div>
+      @await Html.PartialAsync("~/Views/Staff/Partials/_Timeline.cshtml", Model)
+    </div>
+

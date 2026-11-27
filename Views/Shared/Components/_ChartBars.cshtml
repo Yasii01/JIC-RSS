@@ -1,0 +1,13 @@
+
+@{ dynamic g = null; dynamic rows = null; }
+
+
+
+@{
+    dynamic bars = Model.Get<object>("bars", new List<object?>());
+    dynamic variant = Model.Get<object>("variant", "sent");
+}
+@{
+g = Chart.BARS[variant];rows = Chart.Bars(bars, variant);
+}
+<svg viewBox="0 0 @(g["w"]) @(g["h"])" width="100%" height="@(g["height"])"><line x1="0" y1="@(g["base"])" x2="@(g["w"])" y2="@(g["base"])" stroke="#E1E8E7" stroke-width="2"/>@foreach (var __it1 in Php.Each(rows)) { var b = __it1.Value; <text><rect x="@(b["x"])" y="@(b["y"])" width="@(g["bar"])" height="@(b["h"])" rx="@(g["rx"])" fill="@(b["fill"])"/><text x="@(b["cx"])" y="@(b["v_y"])" text-anchor="middle" font-size="@(g["v_size"])" font-weight="700" fill="#1F2A2E">@(b["value"])</text><text x="@(b["cx"])" y="@(g["m_y"])" text-anchor="middle" font-size="@(g["m_size"])" fill="#93A0A3">@(b["label"])</text></text> }</svg>

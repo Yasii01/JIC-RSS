@@ -1,0 +1,53 @@
+
+@{
+    dynamic counts = Php.V(Model, ViewData, "counts");
+    dynamic filter = Php.V(Model, ViewData, "filter");
+    dynamic paginator = Php.V(Model, ViewData, "paginator");
+    dynamic q = Php.V(Model, ViewData, "q");
+    dynamic total = Php.V(Model, ViewData, "total");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "My requests"; }
+@{ Func<dynamic, object> __s1 = @<text><b>My requests</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>All my registration requests </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "student.requests.new"))" class="btn btn-g"><i class="bi bi-plus-lg"></i> New request</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="d-flex justify-content-between align-items-center" style="margin-bottom:18px">
+      <div class="d-flex gap-2">
+@foreach (var __it4 in Php.Each(RequestController.FILTERS)) { var key = __it4.Key; var label = __it4.Value; <text>
+        <a href="@(Php.Route(Url, "student.requests.index", Php.ArrayFilterAssoc(new Props { ["filter"] = key == "all" ? null : key, ["q"] = q ?? null })))" class="chipf@(filter == key ? " on" : "")">@(label) · @(counts[key])</a>
+</text> }
+      </div>
+      <form method="GET" action="@(Php.Route(Url, "student.requests.index"))" class="searchbox" role="search"><i class="bi bi-search"></i>
+        @if (filter != "all") { <text><input type="hidden" name="filter" value="@(filter)"></text> }
+        <input type="search" name="q" value="@(q)" placeholder="Search by request number or course" aria-label="Search by request number or course"></form>
+    </div>
+@if (total == 0) { <text>
+    <div class="panel"><div class="empty">
+      <div class="empty-ring"><i class="bi bi-inbox" style="font-size:42px;color:var(--green)"></i></div>
+      <h3 style="font-size:22px;margin-bottom:10px">You have not sent any request yet</h3>
+      <p style="font-size:15px;color:var(--slate);line-height:1.65;max-width:440px;margin:0 auto 26px">
+        When you need a course added, or an exceptional case reviewed, create a request here and
+        follow it until the decision.</p>
+      <a href="@(Php.Route(Url, "student.requests.new"))" class="btn btn-g btn-lg"><i class="bi bi-plus-lg"></i> Create my first request</a>
+    </div></div>
+</text> } else if (paginator.Total == 0) { <text>
+    <div class="panel"><div class="empty">
+      <div class="empty-ring"><i class="bi bi-search" style="font-size:38px;color:var(--green)"></i></div>
+      <h3 style="font-size:22px;margin-bottom:10px">No request matches your search</h3>
+      <p style="font-size:15px;color:var(--slate);line-height:1.65;max-width:440px;margin:0 auto 26px">
+        Check the request number or the course code, or clear the search to see all your requests.</p>
+      <a href="@(Php.Route(Url, "student.requests.index"))" class="btn btn-out btn-lg">Clear the search</a>
+    </div></div>
+</text> } else { <text>
+    <div class="panel"><div class="md-table-scroll"><table><tr><th>Request</th><th>Type</th><th>Case</th><th>Course</th><th>Submitted</th><th>Now with</th><th>Status</th><th></th></tr>
+@foreach (var __it5 in Php.Each(paginator)) { var r = __it5.Value; <text>
+<tr><td class="mono">@(r.Number)</td><td>@if (r.IsSpecial()) { <text><span class="badge b-review">Special</span></text> } else { <text><span class="badge b-new">Normal</span></text> }</td><td>@(StudentRequests.CaseLabel(r))</td><td><strong>@(r.Course.CourseCode)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(r.Course.CourseName)</span></td><td>@(r.Get(r.Prefix + "_submitted_date")?.Format("d M Y") ?? "—")</td><td>@(StudentRequests.NowWith(r))</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "student" })</td><td><a href="@(StudentRequests.Url(Url, r))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">@(r.Status == "Draft" ? "Continue" : "View")</a></td></tr>
+</text> }
+</table></div></div>
+    @await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", Props.Merge(Model, new Props { ["paginator"] = paginator, ["noun"] = Str.Plural("request", paginator.Total) }))
+</text> }
+

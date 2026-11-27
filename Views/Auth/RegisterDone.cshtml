@@ -1,0 +1,35 @@
+
+@{
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; ViewData["siteHead"] = true; }
+@{ ViewData["Title"] = "Your account is ready"; }
+
+<div style="background:var(--mint-50);padding:112px 0 140px">
+  <div class="shell">
+    <div class="auth-card rs-fluid" style="width:680px;margin:0 auto;text-align:center;padding:60px 54px">
+      <div class="ring-ok"><i class="bi bi-check-lg" style="font-size:50px;color:var(--green)"></i></div>
+      <h2 class="h-sec" style="font-size:37px;margin-bottom:16px">Your account is ready</h2>
+      <p class="lead" style="font-size:16px">Welcome, @(student.StudentFname). Your account is linked to university ID
+        <strong>@(student.StudentUniversityId)</strong> in the @(student.Department.DeptName) department.</p>
+      <div style="background:var(--mint-50);border:1px solid var(--mint);border-radius:18px;
+                  padding:26px 28px;text-align:left;margin:34px 0">
+        <p style="font-weight:800;font-size:14px;margin:0 0 14px">What you can do next</p>
+        <div style="display:flex;gap:13px;padding:8px 0;font-size:14.5px;color:var(--slate)">
+          <i class="bi bi-1-circle-fill" style="color:var(--green)"></i>
+          Send a normal request to add a course</div>
+        <div style="display:flex;gap:13px;padding:8px 0;font-size:14.5px;color:var(--slate)">
+          <i class="bi bi-2-circle-fill" style="color:var(--green)"></i>
+          Send a special request with your supporting documents</div>
+        <div style="display:flex;gap:13px;padding:8px 0;font-size:14.5px;color:var(--slate)">
+          <i class="bi bi-3-circle-fill" style="color:var(--green)"></i>
+          Follow the status of everything you send</div>
+      </div>
+      <a href="@(CurrentUser.Home("student"))" class="btn btn-g btn-lg btn-block">Go to my dashboard</a>
+      <p class="secure"><i class="bi bi-envelope-check-fill" style="color:var(--green)"></i>
+        A confirmation was sent to @(student.StudentEmail)</p>
+    </div>
+  </div>
+</div>
+

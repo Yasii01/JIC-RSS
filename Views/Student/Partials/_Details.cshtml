@@ -1,0 +1,14 @@
+
+@{
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+
+<div class="panel pp" style="margin-bottom:20px">
+  <h4 style="font-size:15px;margin-bottom:14px">Your details</h4>
+  <div class="srow"><span class="k">Student</span><span class="v">@(student.FullName)</span></div>
+  <div class="srow"><span class="k">University ID</span><span class="v">@(student.StudentUniversityId)</span></div>
+  <div class="srow"><span class="k">Department</span><span class="v">@(student.Department.DeptName)</span></div>
+  <div class="srow"><span class="k">Level</span><span class="v">@(student.StudentAcademicLevel)</span></div>
+  <div class="srow"><span class="k">Completed hours</span><span class="v">@(student.StudentCompletedHours ?? "—")</span></div>
+  <div class="srow"><span class="k">GPA</span><span class="v">@(student.StudentGpa != null ? Php.NumberFormat((double)student.StudentGpa, 2) + " / 4.00" : "—")</span></div>
+</div>

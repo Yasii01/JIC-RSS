@@ -1,0 +1,26 @@
+
+@{
+    dynamic departments = Php.V(Model, ViewData, "departments");
+    dynamic dept = Php.V(Model, ViewData, "dept");
+    dynamic q = Php.V(Model, ViewData, "q");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+    dynamic total = Php.V(Model, ViewData, "total");
+}
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Courses"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Courses</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Courses and prerequisites </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.courses.create"))" class="btn btn-g"><i class="bi bi-plus-lg"></i> Add course</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="d-flex justify-content-between align-items-center" style="margin-bottom:18px">
+      <div class="d-flex gap-2"><a href="@(Php.Route(Url, "admin.courses.index", Php.ArrayFilterAssoc(new Props { ["q"] = q ?? null })))" class="chipf@(dept ? "" : " on")">All · @(total)</a>@foreach (var __it4 in Php.Each(departments)) { var d = __it4.Value; <text><a href="@(Php.Route(Url, "admin.courses.index", Php.ArrayFilterAssoc(new Props { ["dept"] = d.DeptId, ["q"] = q ?? null })))" class="chipf@(dept?.DeptId == d.DeptId ? " on" : "")">@(d.DeptCode) · @(d.CoursesCount)</a></text> }</div>
+      <form method="GET" action="@(Php.Route(Url, "admin.courses.index"))" class="searchbox" role="search"@Html.Raw(q != "" ? " style=\"border-color:var(--green);color:var(--charcoal)\"" : "")><i class="bi bi-search"></i>
+        @if (dept) { <text><input type="hidden" name="dept" value="@(dept.DeptId)"></text> }
+        <input type="search" name="q" value="@(q)" placeholder="Search by code or name" aria-label="Search by code or name"></form>
+    </div>
+    <div class="panel"><div class="md-table-scroll"><table><tr><th>Course</th><th>Department</th><th>Credits</th><th>Level</th><th>Prerequisites</th><th>Sections @(Php.Config("jicrss.semester"))</th><th>Status</th><th></th></tr>@{ var __f5 = Php.Each(rows).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var c = __it5.Value; <text><tr><td><strong>@(c.CourseCode)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(c.CourseName)</span></td><td>@(c.Department.DeptCode)</td><td>@(c.CourseCreditHours)</td><td>@(c.CourseLevel)</td><td>@(c.Prerequisites.Pluck("course_code").Implode(", ") ?? "—")</td><td>@(c.SectionsCount)</td><td><span class="badge @(c.CourseIsActive ? "b-ok" : "b-done")">@(c.CourseIsActive ? "Active" : "Inactive")</span></td><td><a href="@(Php.Route(Url, "admin.courses.edit", c.CourseId))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Edit</a></td></tr></text> } } else { <text><tr><td colspan="8" style="color:var(--slate-400)">No course matches your search.</td></tr></text> }</table></div></div>
+    @await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", Props.Merge(Model, new Props { ["paginator"] = rows, ["noun"] = Str.Plural("course", rows.Total) }))
+

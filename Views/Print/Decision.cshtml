@@ -1,0 +1,44 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+@{ Layout = "~/Views/Shared/_PrintLayout.cshtml"; }
+@{ ViewData["Title"] = "Signed decision " + r.SreqNumber; }
+@{ Func<dynamic, object> __s1 = @<text>@(r.SreqNumber)</text>; ViewData["Ref"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Signed decision — @(r.SreqCaseType)</text>; ViewData["DocTitle"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text>@(r.Course.Label) · @(r.SignatureCount) of 2 academic signatures </text>; ViewData["DocSubtitle"] = __s3; }
+
+<div class="d-flex justify-content-between align-items-start" style="gap:20px">
+  <section class="doc-section" style="flex:1;margin-top:0">
+    <h2>Student</h2>
+    <div class="doc-row"><span class="k">Name</span><span class="v">@(r.Student.FullName)</span></div>
+    <div class="doc-row"><span class="k">University ID</span><span class="v">@(r.Student.StudentUniversityId)</span></div>
+    <div class="doc-row"><span class="k">Department</span><span class="v">@(r.Student.Department.DeptName)</span></div>
+    <div class="doc-row"><span class="k">Submitted</span><span class="v">@(r.SreqSubmittedDate.Format("d M Y, H:i"))</span></div>
+  </section>
+  <div style="padding-top:26px"><span class="doc-stamp"><i class="bi bi-patch-check-fill"></i> Accepted</span></div>
+</div>
+<section class="doc-section">
+  <h2>The case</h2>
+  <p class="doc-text">@(r.SreqDescription)</p>
+</section>
+<section class="doc-section">
+  <h2>Decision</h2>
+  <p class="doc-text">The academic advisor and the head of department of @(r.Student.Department.DeptName) have
+    accepted the <b>@(r.SreqCaseType)</b> for <b>@(r.Course.Label)</b> requested by
+    @(r.Student.FullName) (@(r.Student.StudentUniversityId)).@if (r.SreqStatus == "Completed") { <text>
+    The decision was applied to the student's schedule by @(r.Coordinator?.FullName) on @(r.SreqClosedDate?.Format("d M Y")).</text> }</p>
+</section>
+<section class="doc-section">
+  <h2>Signatures</h2>
+  <div class="doc-sigs">
+@foreach (var __it4 in Php.Each(new[] { new[] { "advisor", r.Advisor, "Academic Advisor", r.SreqAdvisorDecisionDate, r.SreqAdvisorComment }, new[] { "hod", r.Hod, "Head of Department", r.SreqHodDecisionDate, r.SreqHodComment } })) { var role = __it4.Value[0]; var who = __it4.Value[1]; var label = __it4.Value[2]; var date = __it4.Value[3]; var comment = __it4.Value[4]; <text>
+    <div>
+      @if (comment) { <text><p class="doc-text" style="margin-bottom:6px;font-style:italic">&ldquo;@(comment)&rdquo;</p></text> }
+      @await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = who.FullName, ["role"] = label, ["date"] = date, ["certificate"] = Signature.Certificate(role, who) })
+    </div>
+</text> }
+  </div>
+</section>
+

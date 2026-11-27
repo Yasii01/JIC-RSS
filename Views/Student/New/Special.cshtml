@@ -1,0 +1,87 @@
+
+@{
+    dynamic courses = Php.V(Model, ViewData, "courses");
+    dynamic draft = Php.V(Model, ViewData, "draft");
+}
+@{ dynamic bad = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Special request"; }
+@{ Func<dynamic, object> __s1 = @<text>Dashboard / New request / <b>Special request</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Exceptional case request </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text>@if (draft) { <text><button type="submit" form="delete-draft" class="btn btn-dang-o">Delete draft</button></text> }<button type="submit" form="request-form" name="action" value="draft" class="btn btn-out">Save as draft</button></text>; ViewData["Actions"] = __s3; }
+
+@{ bad = Php.Collect(new[] { "case_type", "course_id", "description", "documents" }).Where(f => Html.ErrorHas(f) || (f == "documents" && Html.ErrorHas("documents.*"))).Count(); }
+@await Html.PartialAsync("~/Views/Student/Partials/_Stepper.cshtml", Props.Merge(Model, new Props { ["step"] = 2 }))@if (bad) { <text><div class="alert-bad" style="margin-bottom:20px">
+      <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+      <div><strong>The request was not sent — @(bad) @(bad == 1 ? "field needs" : "fields need") your attention.</strong><br>
+        Mandatory fields must be filled before a request can be submitted.</div></div>
+</text> }
+    <form method="POST" action="@(Php.Route(Url, "student.requests.new.special.save"))" enctype="multipart/form-data" id="request-form" class="rs-stack" style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+      @Html.AntiForgeryToken()
+      @if (draft) { <text><input type="hidden" name="draft" value="@(draft.SreqId)"></text> }
+      <div class="panel pp">
+        <div class="d-flex align-items-center gap-2" style="margin-bottom:22px">
+          <span class="badge b-review">Special request</span>
+          <span style="font-size:13px;color:var(--slate-400)">All fields marked * are required</span></div>
+        <div class="r2 mb-f">
+          @{ Func<dynamic, object> __slot4 = @<text>
+            <option value="">Select the case type</option>
+@foreach (var __it1 in Php.Each(SpecialRequest.CASE_TYPES)) { var @case = __it1.Value; <text>
+            <option @(TempData.Old("case_type", draft?.SreqCaseType) == @case ? "selected" : "")>@(@case)</option>
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "case_type", ["label"] = "Case type *", ["required"] = true, ["data-rs-check"] = "filled", ["ok"] = draft != null || bad > 0, ["slot"] = __slot4 })
+          @{ Func<dynamic, object> __slot5 = @<text>
+            <option value="">Select the course</option>
+@foreach (var __it1 in Php.Each(courses)) { var c = __it1.Value; <text>
+            <option value="@(c.CourseId)" @((string)TempData.Old("course_id", draft?.CourseId) == (string)c.CourseId ? "selected" : "")>@(c.Label)</option>
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "course_id", ["label"] = "Course *", ["required"] = true, ["data-rs-check"] = "filled", ["ok"] = draft != null || bad > 0, ["slot"] = __slot5 })
+        </div>
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "textarea", ["name"] = "description", ["label"] = "Describe your case *", ["wrap"] = "mb-f", ["rows"] = "5", ["counter"] = 500, ["minlength"] = "30", ["required"] = true, ["data-rs-check"] = "filled", ["ok"] = draft != null || bad > 0, ["value"] = draft?.SreqDescription, ["placeholder"] = "Explain your case and why it needs academic approval." })
+        <div class="mb-f"><label class="form-label" for="documents">Supporting documents *</label>
+@foreach (var __it6 in Php.Each(draft?.Documents ?? new List<object?>())) { var doc = __it6.Value; <text>
+          <div class="file"><span class="file-ic"><i class="bi @(doc.DocFileType == "pdf" ? "bi-file-earmark-pdf-fill" : "bi-file-earmark-image-fill")"></i></span>
+            <div style="flex:1"><p style="margin:0;font-size:14px;font-weight:700">@(doc.DocFileName)</p>
+              <p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(Php.Strtoupper(doc.DocFileType)) · @(doc.SizeLabel) · uploaded @(doc.DocUploadDate.Format("d M Y"))</p></div>
+            <i class="bi bi-check-circle-fill" style="color:var(--green);font-size:18px"></i>
+            <label data-rs-keep style="margin:0;cursor:pointer" title="Remove @(doc.DocFileName)"><input type="checkbox" name="remove_docs[]" value="@(doc.DocId)" hidden @(Php.InArray(doc.DocId, TempData.Old("remove_docs", new List<object?>())) ? "checked" : "")>
+            <i class="bi bi-trash3" style="color:var(--slate-400);font-size:16px"></i></label></div>
+</text> }
+          <div id="new-files"></div>
+          <label class="drop" style="margin-top:6px">
+            <input type="file" id="documents" name="documents[]" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-rs-files="new-files">
+            <i class="bi bi-cloud-arrow-up" style="font-size:26px;color:var(--green)"></i>
+            <p style="margin:8px 0 2px;font-size:14px;font-weight:700">Drag a file here, or browse your device</p>
+            <p style="margin:0;font-size:12.5px;color:var(--slate-400)">PDF, JPG or PNG · maximum 5 MB per file</p></label>
+@foreach (var __it7 in Php.Each(Php.ArrayUnique(Php.ArrayMerge(Html.ErrorGet("documents"), Php.Collect(Html.ErrorGet("documents.*")).Flatten().ToList())))) { var message = __it7.Value; <text>
+          <p class="err"><i class="bi bi-exclamation-circle-fill"></i> @(message)</p>
+</text> }
+        </div>
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:26px;
+                    padding-top:22px;border-top:1px solid var(--line)">
+          <a href="@(Php.Route(Url, "student.requests.new"))" class="btn btn-out">Back</a>
+          <button type="submit" name="action" value="review" class="btn btn-g btn-lg">Continue to review</button></div>
+      </div>
+      <div>@await Html.PartialAsync("~/Views/Student/Partials/_Details.cshtml", Model)
+        <div class="panel pp" style="background:var(--gold-50);border-color:var(--gold)">
+          <h4 style="font-size:15px;margin-bottom:12px">Who will see this</h4>
+          <div style="display:flex;gap:10px;padding:7px 0;font-size:13.5px;color:var(--slate)">
+            <i class="bi bi-1-circle-fill" style="color:var(--gold-700)"></i>
+            Your academic advisor reviews and signs it first</div>
+          <div style="display:flex;gap:10px;padding:7px 0;font-size:13.5px;color:var(--slate)">
+            <i class="bi bi-2-circle-fill" style="color:var(--gold-700)"></i>
+            The head of department signs the final decision</div>
+          <div style="display:flex;gap:10px;padding:7px 0;font-size:13.5px;color:var(--slate)">
+            <i class="bi bi-3-circle-fill" style="color:var(--gold-700)"></i>
+            The coordinator applies it to your schedule</div>
+        </div>
+      </div>
+    </form>
+@if (draft) { <text>
+<form method="POST" action="@(Php.Route(Url, "student.requests.new.delete", new[] { "special", draft.SreqId }))" id="delete-draft">@Html.AntiForgeryToken() @Html.Method("DELETE")</form>
+</text> }
+

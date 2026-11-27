@@ -1,0 +1,26 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+    dynamic record = Php.V(Model, ViewData, "record");
+}
+
+<div class="panel pp" style="margin-bottom:20px">
+  <h4 style="font-size:15px;margin-bottom:4px">Student record</h4>
+  <p style="font-size:12.5px;color:var(--slate-400);margin:0 0 14px">
+    Checked before every academic decision</p>
+  <div class="d-flex align-items-center gap-3" style="margin-bottom:6px">
+    <span class="stu-av" style="background:var(--green);width:46px;height:46px;flex:0 0 46px;
+      font-size:15px">@(r.Student.Initials)</span>
+    <div><p style="margin:0;font-size:15px;font-weight:800">@(r.Student.FullName)</p>
+      <p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(r.Student.StudentEmail)</p></div>
+  </div>
+  <div class="rec">
+    <div class="rec-box"><p class="l">GPA</p><p class="v">@(r.Student.StudentGpa != null ? Php.NumberFormat((double)r.Student.StudentGpa, 2) : "—")</p><p class="s">out of 4.00</p></div>
+    <div class="rec-box"><p class="l">Completed hours</p><p class="v">@(r.Student.StudentCompletedHours ?? 0)</p>
+      <p class="s">of @(Php.Config("jicrss.plan_hours")) required</p></div>
+  </div>
+  <div class="srow" style="margin-top:12px"><span class="k">Academic level</span><span class="v">@(r.Student.StudentAcademicLevel)</span></div>
+  <div class="srow"><span class="k">Department</span><span class="v">@(r.Student.Department.DeptName)</span></div>
+  <div class="srow"><span class="k">Requests this year</span><span class="v">@(record["year"])</span></div>
+  <div class="srow"><span class="k">Previously rejected</span><span class="v">@(record["rejected"])</span></div>
+</div>

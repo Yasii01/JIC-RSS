@@ -1,0 +1,10 @@
+
+
+
+@{
+    object request = Model.Get<object>("request")!;
+    string viewer = Model.Get<string>("viewer", "student")!;
+    var (label, @class) = StatusBadge.For(request, viewer);          
+    var classes = ("badge " + @class + " " + Php.ClassOf(Model)).Trim();   
+}
+<span class="@classes"@Php.Attrs(Model, new[] { "request", "viewer" })>@label</span>

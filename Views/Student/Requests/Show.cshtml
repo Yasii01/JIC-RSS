@@ -1,0 +1,163 @@
+
+@{
+    dynamic advisor = Php.V(Model, ViewData, "advisor");
+    dynamic canCancel = Php.V(Model, ViewData, "canCancel");
+    dynamic coordinator = Php.V(Model, ViewData, "coordinator");
+    dynamic head = Php.V(Model, ViewData, "head");
+    dynamic r = Php.V(Model, ViewData, "r");
+    dynamic section = Php.V(Model, ViewData, "section");
+    dynamic ticket = Php.V(Model, ViewData, "ticket");
+    dynamic timeline = Php.V(Model, ViewData, "timeline");
+}
+@{ dynamic closed = null; dynamic d = null; dynamic items = null; dynamic last = null; dynamic sec = null; dynamic signed = null; dynamic special = null; dynamic title = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+special = r.IsSpecial();signed = special && Php.InArray(r.Status, new[] { "Accepted", "Completed" }, true);closed = Php.InArray(r.Status, new[] { "Completed", "Rejected", "Cancelled" }, true);title = (special ? r.SreqCaseType : StudentRequests.CaseLabel(r)) + " — " + r.Course.CourseCode;d = date => date?.Format("d M Y, H:i");
+}
+@{ ViewData["Title"] = r.Number; }
+@{ Func<dynamic, object> __s1 = @<text>My requests / <b>@(r.Number)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(title)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "student.requests.print", new[] { r.TypeSlug, r.Key }))" target="_blank" rel="noopener" class="btn btn-out"><i class="bi bi-printer"></i> Print</a>@if (canCancel) { <text><a href="#" class="btn btn-dang-o" data-rs-open="cancel-request">Cancel request</a></text> } @if (signed) { <text><a href="@(Php.Route(Url, "student.requests.decision", r.SreqId))" target="_blank" class="btn btn-g"><i class="bi bi-download"></i> Download decision</a></text> } </text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+@if (r.Status == "Completed" && section) { <text>
+<div class="alert-ok" style="margin-bottom:22px">
+      <i class="bi bi-check-circle-fill" style="font-size:17px"></i>
+      <div><strong>Your request has been accepted and applied.</strong><br>
+        @(r.Course.Label), section @(section.SectionNumber), is now part of your registration for semester @(section.SectionSemester).</div></div>
+</text> } else if (r.Status == "Rejected") { <text>
+<div class="alert-bad" style="margin-bottom:22px">
+      <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+      <div><strong>Your request was not accepted.</strong><br>
+        The reason is in the comments below. You can send a new request at any time.</div></div>
+</text> }
+<div class="rs-stack" style="display:grid;grid-template-columns:1fr 400px;gap:20px">
+      <div>
+        <div class="panel" style="margin-bottom:20px">
+          <div class="ph">
+            <div class="d-flex align-items-center gap-3"><span class="mono" style="font-size:16px">@(r.Number)</span>
+              @if (special) { <text><span class="badge b-review">Special request</span></text> } else { <text><span class="badge b-new">Normal request</span></text> }
+              @await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "student" })</div>
+            <span style="font-size:13px;color:var(--slate-400)">@if (closed && r.Get(r.Prefix + "_closed_date")) { <text>Closed @(r.Get(r.Prefix + "_closed_date").Format("d M Y · H:i"))</text> } else { <text> Submitted @(r.Get(r.Prefix + "_submitted_date").Format("d M Y · H:i"))</text> }</span></div>
+          <div class="pp" style="padding-top:10px">
+@if (special) { <text>
+            <div class="srow"><span class="k">Case type</span><span class="v">@(r.SreqCaseType)</span></div>
+            <div class="srow"><span class="k">Course</span><span class="v">@(r.Course.Label)</span></div>
+@if (r.Status == "Completed") { <text>
+            <div class="srow"><span class="k">Section registered</span><span class="v">@if (section) { <text>@(section.SectionNumber) · @(section.SectionDays) @(section.TimeRange) · @(section.SectionRoom)</text> } else { <text> — </text> }</span></div>
+</text> } else { <text>
+            <div class="srow"><span class="k">Department</span><span class="v">@(r.Student.Department.DeptName)</span></div>
+</text> }
+@if (closed) { <text>
+            <div class="srow"><span class="k">Final decision</span>
+              <span class="v"><span class="badge @(new Props { ["Completed"] = "b-ok", ["Rejected"] = "b-bad" }new[] { r.Status } ?? "b-done")">@(r.Status == "Completed" ? "Accepted" : r.Status)</span></span></div>
+</text> } else { <text>
+            <div class="srow"><span class="k">Academic advisor</span><span class="v">@(advisor?.FullName ?? "—")</span></div>
+            <div class="srow"><span class="k">Head of department</span><span class="v">@(head?.FullName ?? "—")</span></div>
+</text> }
+</text> } else { <text>
+            <div class="srow"><span class="k">Course</span><span class="v">@(r.Course.Label)</span></div>
+            @{
+sec = r.RequestedSection;
+}
+            <div class="srow"><span class="k">@(r.Status == "Completed" ? "Section registered" : "Section requested")</span><span class="v">@if (sec) { <text>@(sec.SectionNumber) · @(sec.SectionDays) @(sec.TimeRange) · @(sec.SectionRoom)</text> } else { <text> — </text> }</span></div>
+            <div class="srow"><span class="k">Reason</span><span class="v">@(r.NreqReason)</span></div>
+@if (closed) { <text>
+            <div class="srow"><span class="k">Final decision</span>
+              <span class="v">@await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "student" })</span></div>
+</text> } else { <text>
+            <div class="srow"><span class="k">Department</span><span class="v">@(r.Student.Department.DeptName)</span></div>
+            <div class="srow"><span class="k">Scheduling coordinator</span><span class="v">@(coordinator?.FullName ?? "—")</span></div>
+</text> }
+</text> }
+          </div>
+        </div>
+        <div class="panel"@Html.Raw(!(signed) ? " style=\"margin-bottom:20px\"" : "")>
+          <div class="ph"><h4 style="font-size:16px">@(signed ? "Signed decisions" : "Comments from the academic staff")</h4></div>
+          <div class="pp">
+@{
+items = new List<object?>();if(special){if(r.SreqAdvisorDecision){items.Add(new Props { ["who"] = r.Advisor, ["role"] = "Academic advisor", ["sigRole"] = "Academic Advisor", ["av"] = "var(--emerald)", ["date"] = r.SreqAdvisorDecisionDate, ["decision"] = r.SreqAdvisorDecision, ["comment"] = r.SreqAdvisorComment, ["cert"] = r.Advisor ? Signature.Certificate("advisor", r.Advisor) : null });}else if(r.Status == "With Advisor"){items.Add(new Props { ["pending"] = true, ["who"] = advisor, ["role"] = "Academic advisor" });}if(r.SreqHodDecision){items.Add(new Props { ["who"] = r.Hod, ["role"] = "Head of department", ["sigRole"] = "Head of Department", ["av"] = "var(--green)", ["date"] = r.SreqHodDecisionDate, ["decision"] = r.SreqHodDecision, ["comment"] = r.SreqHodComment, ["cert"] = r.Hod ? Signature.Certificate("hod", r.Hod) : null });}else if(Php.InArray(r.Status, new[] { "With Advisor", "With Head of Department" }, true)){items.Add(new Props { ["pending"] = true, ["who"] = head, ["role"] = "Head of department" });}if(r.SreqCoordinatorComment){items.Add(new Props { ["who"] = r.Coordinator, ["role"] = "Scheduling coordinator", ["av"] = "var(--gold)", ["date"] = r.SreqClosedDate, ["decision"] = r.Status == "Completed" ? "Completed" : null, ["comment"] = r.SreqCoordinatorComment });}}else{if(r.NreqCoordinatorComment){items.Add(new Props { ["who"] = r.Coordinator, ["role"] = "Scheduling coordinator", ["av"] = "var(--emerald)", ["date"] = r.NreqClosedDate ?? r.History.Last()?.HistChangeDate, ["decision"] = Php.InArray(r.Status, new[] { "Completed", "Rejected" }, true) ? r.Status : null, ["comment"] = r.NreqCoordinatorComment });}else if(!closed){items.Add(new Props { ["pending"] = true, ["who"] = coordinator, ["role"] = "Scheduling coordinator", ["text"] = "The comment of the coordinator will appear here once your request is processed." });}}
+}
+@{ var __f4 = Php.Each(items).ToList(); }
+@if (__f4.Count > 0) { foreach (var __it4 in __f4) { var c = __it4.Value; var loop = __it4.Loop; <text>
+@{
+last = loop.Last ? "margin-bottom:0;" : "";
+}
+@if (!Php.Empty(c["pending"])) { <text>
+            <div class="cmt" style="@(last)border-style:dashed;background:#FAFCFB">
+              <div class="cmt-h"><span class="cmt-av" style="background:#C3CFCD">@(c["who"]?.Initials ?? "—")</span>
+                <div style="flex:1"><p style="margin:0;font-size:14px;font-weight:800;color:var(--slate-400)">@(c["who"]?.FullName ?? c["role"])</p>
+                  <p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(c["role"]) · waiting for the decision</p></div></div>
+              <p style="margin:0;font-size:14px;color:var(--slate-400)">
+                @(c["text"] ?? "The signed decision and its comment will appear here once it is taken.")</p></div>
+</text> } else { <text>
+            <div class="cmt" style="@(last)@(signed ? "border-color:#A5DEC8;background:var(--emerald-50)" : "")">
+              <div class="cmt-h"><span class="cmt-av" style="background:@(c["av"])">@(c["who"]?.Initials)</span>
+                <div style="flex:1"><p style="margin:0;font-size:14px;font-weight:800">@(c["who"]?.FullName)</p>
+                  <p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(c["role"]) · @(d(c["date"]))</p></div>
+                @if (c["decision"]) { <text><span class="badge @(new Props { ["Accepted"] = "b-ok", ["Rejected"] = "b-bad", ["Completed"] = "b-done" }new[] { c["decision"] })">@(c["decision"])</span></text> }</div>
+              @if (c["comment"]) { <text><p style="margin:0;font-size:14px;color:var(--slate);line-height:1.65">
+                @(c["comment"])</p></text> }
+              @if (!Php.Empty(c["cert"])) { <text>@await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = c["who"].FullName, ["role"] = c["sigRole"], ["date"] = c["date"], ["certificate"] = c["cert"] })</text> }
+            </div>
+</text> }
+</text> } } else { <text>
+            <p style="margin:0;font-size:14px;color:var(--slate-400)">There are no comments on this request.</p>
+</text> }
+          </div>
+        </div>
+@if (special && !signed && r.Documents.IsNotEmpty()) { <text>
+        <div class="panel pp">
+          <h4 style="font-size:15px;margin-bottom:14px">Documents you attached</h4>
+@foreach (var __it5 in Php.Each(r.Documents)) { var doc = __it5.Value; var loop = __it5.Loop; <text>
+          <div class="file"@Html.Raw(loop.Last ? " style=\"margin-bottom:0\"" : "")><span class="file-ic"><i class="bi @(doc.DocFileType == "pdf" ? "bi-file-earmark-pdf-fill" : "bi-file-earmark-image-fill")"></i></span>
+            <div style="flex:1"><p style="margin:0;font-size:14px;font-weight:700">@(doc.DocFileName)</p>
+              <p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(Php.Strtoupper(doc.DocFileType)) · @(doc.SizeLabel) · @(doc.DocUploadDate.Format("d M Y"))</p></div>
+            <a href="@(Php.Route(Url, "student.documents.show", doc.DocId))" style="font-size:13px;font-weight:700;color:var(--emerald);text-decoration:none">Download</a></div>
+</text> }
+        </div>
+</text> }
+      </div>
+      <div>
+        <div class="panel pp"@Html.Raw(!closed || ticket ? " style=\"margin-bottom:20px\"" : "")>
+          <h4 style="font-size:16px;margin-bottom:22px">Status history</h4>
+          <div class="tl">
+@foreach (var __it6 in Php.Each(timeline)) { var t = __it6.Value; var loop = __it6.Loop; <text>
+            <div class="tl-i"><span class="tl-d d-@(t["state"])"><i class="bi @(t["icon"])"></i></span>
+              <p style="margin:0;font-size:14px;font-weight:800@(t["state"] == "todo" ? ";color:var(--slate-400)" : "")">@(t["title"])</p>
+              <p style="margin:3px 0 0;font-size:12.5px;color:var(--slate-400)">@(t["meta"])</p></div>
+</text> }
+          </div>
+@if (r.Status == "Completed") { <text>
+          <a href="@(Php.Route(Url, "student.schedule"))" class="btn btn-g" style="display:block;text-align:center;margin-top:24px">
+            <i class="bi bi-calendar3"></i> View my schedule</a>
+</text> }
+        </div>
+@if (!closed || ticket) { <text>
+@await Html.PartialAsync("~/Views/Student/Partials/_QueueCard.cshtml", Model)
+</text> }
+      </div>
+    </div>
+@if (canCancel) { <text>
+@section Modals {
+<div class="rs-modal" id="cancel-request" hidden>
+<div class="backdrop"></div><div class="modal-card">
+  <form method="POST" action="@(Php.Route(Url, "student.requests.cancel", new[] { r.TypeSlug, r.Key }))">@Html.AntiForgeryToken()
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--danger-50);color:var(--danger)">
+        <i class="bi bi-x-lg"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Cancel request @(r.Number)?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        The request will be closed and will not be reviewed. You can send a new request at any time.</p>
+    </div>
+    <div class="modal-body"></div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Keep the request</a>
+      <button type="submit" class="btn btn-no btn-lg"><i class="bi bi-x-lg"></i> Cancel request</button></div>
+  </form>
+</div></div>
+}
+</text> }
+

@@ -1,0 +1,9 @@
+
+@{
+    dynamic step = Php.V(Model, ViewData, "step");
+}
+@{ dynamic nm = null; dynamic st = null; }
+
+@{ st = n => n < step ? "st-done" : (n == step ? "st-on" : "st-off"); }
+@{ nm = n => n < step ? "<i class=\"bi bi-check-lg\"></i>" : n; }
+<div class="stepper"><div class="st @(st(1))"><span class="st-n">@Html.Raw(nm(1))</span><span class="st-t">Request type</span></div><span class="st-bar@(step > 1 ? " fill" : "")"></span><div class="st @(st(2))"><span class="st-n">@Html.Raw(nm(2))</span><span class="st-t">Request details</span></div><span class="st-bar@(step > 2 ? " fill" : "")"></span><div class="st @(st(3))"><span class="st-n">@Html.Raw(nm(3))</span><span class="st-t">Review &amp; submit</span></div></div>

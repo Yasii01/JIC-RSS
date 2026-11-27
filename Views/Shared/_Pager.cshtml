@@ -1,0 +1,14 @@
+
+@{
+    dynamic noun = Php.V(Model, ViewData, "noun");
+    dynamic paginator = Php.V(Model, ViewData, "paginator");
+}
+
+<div class="d-flex justify-content-between align-items-center" style="margin-top:16px">
+      <p style="font-size:13.5px;color:var(--slate-400);margin:0">Showing @(paginator.Count()) of @(paginator.Total) @(noun)</p>
+      <div class="d-flex gap-2"><a href="@(paginator.PreviousPageUrl() ?? "#")" class="chipf@(paginator.OnFirstPage() ? " is-off" : "")">Previous</a>
+@foreach (var __it1 in Php.Each(paginator.GetUrlRange(1, Php.Max(1, paginator.LastPage)))) { var page = __it1.Key; var url = __it1.Value; <text>
+        <a href="@(url)" class="chipf@(page == paginator.CurrentPage ? " on" : "")">@(page)</a>
+</text> }
+        <a href="@(paginator.NextPageUrl() ?? "#")" class="chipf@(paginator.HasMorePages() ? "" : " is-off")">Next</a></div>
+    </div>

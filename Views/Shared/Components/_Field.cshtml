@@ -1,0 +1,70 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@{
+    string name = Model.Get<string>("name")!;
+    string? label = Model.Get<string?>("label");
+    string @as = Model.Get<string>("as", "input")!;
+    string type = Model.Get<string>("type", "text")!;
+    string? value = Model.Get<object?>("value")?.ToString();
+    string? wrap = Model.Get<string?>("wrap");
+    string? icon = Model.Get<string?>("icon");
+    string? hint = Model.Get<string?>("hint");
+    int? counter = Model.Get<int?>("counter");
+    string? counterNote = Model.Get<string?>("counterNote");
+    bool ok = Model.Get<bool>("ok");
+    string? okText = Model.Get<string?>("okText");
+    string? errorKey = Model.Get<string?>("errorKey");
+
+    var key = errorKey ?? Php.StrReplace(new[] { "[", "]" }, new[] { ".", "" }, Php.Rtrim(name, "[]"));
+    var id = Model.Get<string>("id", Php.StrReplace(new[] { "[", "]", "." }, "_", Php.Rtrim(name, "[]")))!;   
+    var error = Html.ErrorFirst(key);                                                     
+    var state = error != null ? "is-bad" : (ok ? "is-ok" : null);
+    var val = type == "password" ? null : TempData.Old(key, value);                       
+    var @base = @as == "select" ? "form-select" : "form-control";
+    
+    var ctrlClass = string.Join(" ", new[] { @base, state, Php.ClassOf(Model) }.Where(c => !string.IsNullOrEmpty(c)));
+    var passThrough = Php.Attrs(Model, new[] { "name", "label", "as", "type", "value", "wrap", "icon", "hint", "counter", "counterNote", "ok", "okText", "errorKey", "id" });
+    var len = (@as == "textarea" ? (val ?? "") : "").Length;                              
+}
+<div@Html.Raw(wrap != null ? " class=\"" + wrap + "\"" : "")>
+@if (label != null) { <label class="form-label" for="@id">@label</label> }
+@if (icon != null) { @:<div class="field"><i class="bi @icon"></i>
+}
+@if (@as == "select")
+{
+<select class="@ctrlClass" id="@id" name="@name"@passThrough>@Php.Slot(Model)</select>
+}
+else if (@as == "textarea")
+{
+<textarea class="@ctrlClass" id="@id" name="@name"@(counter != null ? Html.Raw(" maxlength=\"" + counter + "\" data-rs-count=\"" + id + "-count\"") : HtmlString.Empty)@passThrough>@val</textarea>
+}
+else
+{
+<input class="@ctrlClass" id="@id" name="@name" type="@type" value="@val"@passThrough>
+}
+@if (icon != null) { @:</div>
+}
+@if (error != null) { <p class="err"><i class="bi bi-exclamation-circle-fill"></i> @error</p> }
+else if (counter != null) { <p class="hint" id="@(id)-count" data-max="@counter" data-note="@counterNote">@len / @counter characters@(counterNote != null ? " · " + counterNote : "")</p> }
+else if (hint != null) { <p class="hint">@hint</p> }
+@if (error == null && okText != null) { <p class="ok"><i class="bi bi-check-circle-fill"></i> @okText</p> }
+</div>

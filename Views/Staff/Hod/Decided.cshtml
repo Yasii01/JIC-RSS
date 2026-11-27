@@ -1,0 +1,61 @@
+
+@{
+    dynamic coordinator = Php.V(Model, ViewData, "coordinator");
+    dynamic next = Php.V(Model, ViewData, "next");
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+@{ dynamic applied = null; dynamic ok = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+ok = r.SreqHodDecision == "Accepted";applied = r.SreqStatus == "Completed";
+}
+@{ ViewData["Title"] = r.SreqNumber; }
+@{ Func<dynamic, object> __s1 = @<text>Requests / <b>@(r.SreqNumber)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(r.SreqCaseType) — @(r.Course.CourseCode)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "hod.requests.index"))" class="btn btn-out">Back to the list</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div style="display:flex;align-items:flex-start;justify-content:center;padding-top:30px">
+      <div class="rs-fluid" style="width:720px">
+        <div class="panel pp" style="padding:42px 40px;text-align:center;margin-bottom:20px">
+@if (ok) { <text>
+          <div class="ring-ok"><i class="bi bi-patch-check-fill"
+            style="font-size:44px;color:var(--green)"></i></div>
+          <h2 style="font-size:26px;margin-bottom:12px">The form is signed and accepted</h2>
+          <p style="font-size:15px;color:var(--slate);line-height:1.65;margin:0">
+            @if (applied) { <text>@(r.SreqNumber) carries both academic signatures and has been applied: @(r.Student.FullName) is registered in @(r.Course.CourseCode).
+            </text> } else { <text>@(r.SreqNumber) now carries both academic signatures and has gone to the scheduling coordinator,
+            who will register @(r.Student.FullName) in @(r.Course.CourseCode).</text> }</p>
+</text> } else { <text>
+          <div class="ring-ok" style="background:var(--danger-50)"><i class="bi bi-x-lg"
+            style="font-size:44px;color:var(--danger)"></i></div>
+          <h2 style="font-size:26px;margin-bottom:12px">The request is rejected and closed</h2>
+          <p style="font-size:15px;color:var(--slate);line-height:1.65;margin:0">
+            @(r.SreqNumber) was rejected with your signature. @(r.Student.FullName) and the advisor can read your reason.</p>
+</text> }
+          <div style="text-align:left;margin:28px 0 0">
+            <div class="srow"><span class="k">Request</span><span class="v mono">@(r.SreqNumber)</span></div>
+            <div class="srow"><span class="k">Final decision</span>
+              <span class="v"><span class="badge @(ok ? "b-ok" : "b-bad")">@(r.SreqHodDecision)</span></span></div>
+            <div class="srow"><span class="k">Signatures</span><span class="v">@(r.SignatureCount) of 2 complete</span></div>
+            <div class="srow"><span class="k">Now with</span>
+              <span class="v">@if (applied) { <text>Completed by @(r.Coordinator?.FullName) — Scheduling coordinator
+                </text> } else if (ok) { <text>@(coordinator?.FullName ?? "Scheduling coordinator") — Scheduling coordinator
+                </text> } else { <text> — </text> }</span></div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:26px">
+            <a href="@(Php.Route(Url, "hod.requests.index"))" class="btn btn-out btn-lg" style="flex:1">Back to the list</a>
+            <a href="@(next ? Php.Route(Url, "hod.requests.show", next) : Php.Route(Url, "hod.requests.index", new Props { ["filter"] = "new" }))" class="btn btn-g btn-lg" style="flex:1">Review the next request</a></div>
+        </div>
+        <div class="panel pp">
+          <h4 style="font-size:15px;margin-bottom:14px">Signatures on the form</h4>
+          @await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = r.Advisor.FullName, ["role"] = "Academic Advisor", ["date"] = r.SreqAdvisorDecisionDate, ["certificate"] = Signature.Certificate("advisor", r.Advisor) })
+@if (r.SreqHodDecision) { <text>
+          @await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = r.Hod.FullName, ["role"] = "Head of Department", ["date"] = r.SreqHodDecisionDate, ["certificate"] = Signature.Certificate("hod", r.Hod) })
+</text> }
+        </div>
+      </div>
+    </div>
+

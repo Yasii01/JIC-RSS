@@ -1,0 +1,18 @@
+
+@{
+    dynamic mb = Php.V(Model, ViewData, "mb");
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+<div class="panel pp"@Html.Raw(mb ?? true ? " style=\"margin-bottom:20px\"" : "")>
+  <h4 style="font-size:15px;margin-bottom:14px">Supporting documents</h4>
+@{ var __f1 = Php.Each(r.Documents).ToList(); }
+@if (__f1.Count > 0) { foreach (var __it1 in __f1) { var doc = __it1.Value; var loop = __it1.Loop; <text>
+  <div class="file"@Html.Raw(loop.Last ? " style=\"margin-bottom:0\"" : "")><span class="file-ic"><i class="bi @(doc.DocFileType == "pdf" ? "bi-file-earmark-pdf-fill" : "bi-file-earmark-image-fill")"></i></span>
+    <div style="flex:1"><p style="margin:0;font-size:14px;font-weight:700">@(doc.DocFileName)</p>
+      <p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(Php.Strtoupper(doc.DocFileType)) · @(doc.SizeLabel) · @(doc.DocUploadDate.Format("d M Y"))</p></div>
+    <a href="@(Php.Route(Url, "staff.documents.show", doc.DocId))" target="_blank" style="font-size:13px;font-weight:700;color:var(--emerald);text-decoration:none">Open</a></div>
+</text> } } else { <text>
+  <p style="margin:0;font-size:14px;color:var(--slate-400)">No document is attached to this request.</p>
+</text> }
+</div>

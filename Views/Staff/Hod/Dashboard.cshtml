@@ -1,0 +1,30 @@
+
+@{
+    dynamic sum = Php.V(Model, ViewData, "sum");
+    dynamic waiting = Php.V(Model, ViewData, "waiting");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Dashboard"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Dashboard</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Dashboard </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "hod.reports"))" class="btn btn-g"><i class="bi bi-bar-chart"></i> Reports</a></text>; ViewData["Actions"] = __s3; }
+
+<div class="g4" style="margin-bottom:20px">
+      <div class="kpi"><div class="ico" style="background:var(--gold-50);color:var(--gold-700)">
+        <i class="bi bi-hourglass-split"></i></div><p class="n">@(waiting.Count())</p><p class="c">Waiting for your decision</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-check2-circle"></i></div><p class="n">@(sum["accepted"])</p><p class="c">Accepted this semester</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--danger-50);color:var(--danger)">
+        <i class="bi bi-x-circle"></i></div><p class="n">@(sum["rejected"])</p><p class="c">Rejected this semester</p></div>
+      <div class="kpi"><div class="ico" style="background:#EDF1F0;color:var(--slate)">
+        <i class="bi bi-stopwatch"></i></div><p class="n">@(sum["avg_days"] != null ? sum["avg_days"] + " d" : "—")</p><p class="c">Average decision time</p></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h4 style="font-size:16px">Waiting for your decision</h4>
+        <a href="@(Php.Route(Url, "hod.requests.index"))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">View all</a></div>
+      <div class="md-table-scroll"><table><tr><th>Request</th><th>Student</th><th>Course</th><th>Case type</th><th>Advisor signed</th><th>Docs</th><th>Status</th><th></th></tr>@{ var __f4 = Php.Each(waiting).ToList(); }
+@if (__f4.Count > 0) { foreach (var __it4 in __f4) { var r = __it4.Value; <text><tr><td class="mono">@(r.SreqNumber)</td><td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.Avatar(r.Student))">@(r.Student.Initials)</span><div><strong>@(r.Student.FullName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(r.Student.StudentUniversityId) · GPA @(r.Student.StudentGpa != null ? Php.NumberFormat((double)r.Student.StudentGpa, 2) : "—")</span></div></div></td><td>@(r.Course.CourseCode)</td><td>@(r.SreqCaseType)</td><td>@(r.SreqAdvisorDecisionDate.Format("d M Y"))</td><td><i class="bi bi-paperclip"></i> @(r.DocumentsCount)</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "hod" })</td><td><a href="@(Php.Route(Url, "hod.requests.show", r.SreqId))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Review</a></td></tr></text> } } else { <text><tr><td colspan="8" style="color:var(--slate-400)">No request is waiting for your decision.</td></tr></text> }</table></div>
+    </div>
+

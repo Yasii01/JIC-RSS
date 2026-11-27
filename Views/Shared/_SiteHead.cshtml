@@ -1,0 +1,19 @@
+
+    <header class="site-head">
+      <div class="shell">
+        <div class="brand"><span class="brand-mark"></span>
+          <span class="wordmark">JIC <em>RSS</em>
+            <span class="sub">Registration Support System</span></span></div>
+        <ul class="nav-links">
+          <li><a href="@(Php.Route(Url, "home"))"@Html.Raw(RouteHelper.RouteIs(Context, "home") ? " class=\"active\"" : "")>Home</a></li>
+          <li><a href="@(Php.Route(Url, "home"))#how-it-works">How it works</a></li>
+          <li><a href="@(Php.Route(Url, "home"))#request-types">Request types</a></li>
+          <li><a href="@(Php.Route(Url, "home"))#help">Help</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          <a href="@(Php.Route(Url, "login"))" class="btn btn-out">Log in</a>
+          <a href="@(Php.Route(Url, "register"))" class="btn btn-g">Create account</a>
+        </div>
+        <button type="button" class="md-burger" data-md-toggle aria-label="Menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+      </div>
+    </header>

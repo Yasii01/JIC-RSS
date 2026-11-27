@@ -1,0 +1,50 @@
+
+@{
+    dynamic counts = Php.V(Model, ViewData, "counts");
+    dynamic p = Php.V(Model, ViewData, "p");
+    dynamic q = Php.V(Model, ViewData, "q");
+    dynamic role = Php.V(Model, ViewData, "role");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+}
+@{ dynamic R = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ R = UserController.ROLES; }
+@{ ViewData["Title"] = "Users"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Users</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(R[role].Label)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.users.create", new Props { ["role"] = role }))" class="btn btn-g"><i class="bi bi-person-plus"></i> Add @(Php.Strtolower(R[role].One))</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="d-flex justify-content-between align-items-center" style="margin-bottom:18px">
+      <div class="d-flex gap-2">@foreach (var __it4 in Php.Each(R)) { var key = __it4.Key; var r = __it4.Value; <text><a href="@(Php.Route(Url, "admin.users.index", new Props { ["role"] = key }))" class="chipf@(role == key ? " on" : "")">@(r["label"]) · @(counts[key])</a></text> }</div>
+      <form method="GET" action="@(Php.Route(Url, "admin.users.index"))" class="searchbox" role="search"@Html.Raw(q != "" ? " style=\"border-color:var(--green);color:var(--charcoal)\"" : "")><i class="bi bi-search"></i>
+        <input type="hidden" name="role" value="@(role)">
+        <input type="search" name="q" value="@(q)" placeholder="Search by name, ID or email" aria-label="Search by name, ID or email"></form>
+    </div>
+    <div class="panel"><div class="md-table-scroll"><table><tr><th>User</th><th>@(role == "student" ? "University ID" : "Staff ID")</th><th>@(role == "admin" ? "Role" : "Department")</th><th>Mobile</th><th>Status</th><th></th></tr>@{ var __f5 = Php.Each(rows).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var u = __it5.Value; <text><tr><td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.AVATAR[(u.Key - 1) % 6])">@(u.Initials)</span><div><strong>@(u.FullName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(u.Email)</span></div></div></td><td class="mono">@(u.Get(R[role].Id))</td><td>@(role == "admin" ? "Administrator" : u.Department?.DeptName)@if (role == "student") { <text><br><span style="font-size:12.5px;color:var(--slate-400)">Level @(u.StudentAcademicLevel)</span></text> }</td><td>@(u.Get(p + "_phone"))</td><td><span class="badge @(u.IsActive() ? "b-ok" : "b-done")">@(u.IsActive() ? "Active" : "Inactive")</span></td><td><div class="d-flex gap-3 justify-content-end"><a href="@(Php.Route(Url, "admin.users.edit", new[] { role, u.Key }))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Edit</a><a href="#" data-rs-open="delete-@(u.Key)" style="font-size:13.5px;font-weight:700;color:var(--danger);text-decoration:none">Delete</a></div></td></tr></text> } } else { <text><tr><td colspan="6" style="color:var(--slate-400)">No account matches your search.</td></tr></text> }</table></div></div>
+    @await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", Props.Merge(Model, new Props { ["paginator"] = rows, ["noun"] = Str.Plural("account", rows.Total) }))
+@section Modals {
+@foreach (var __it6 in Php.Each(rows)) { var u = __it6.Value; <text>
+<div class="rs-modal" id="delete-@(u.Key)" hidden>
+<div class="backdrop"></div><div class="modal-card">
+  <form method="POST" action="@(Php.Route(Url, "admin.users.destroy", new[] { role, u.Key }))">@Html.AntiForgeryToken() @Html.Method("DELETE")
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--danger-50);color:var(--danger)">
+        <i class="bi bi-trash3"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Delete the account of @(u.FullName)?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        The account is removed for good. An account linked to requests or registrations cannot be deleted —
+        deactivate it instead, so its history stays intact.</p>
+    </div>
+    <div class="modal-body"></div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Cancel</a>
+      <button type="submit" class="btn btn-no btn-lg"><i class="bi bi-trash3"></i> Delete account</button></div>
+  </form>
+</div></div>
+</text> }
+}
+

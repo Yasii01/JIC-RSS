@@ -1,0 +1,43 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+@{ dynamic special = null; }
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Request sent"; }
+@{ Func<dynamic, object> __s1 = @<text>Dashboard / <b>Request submitted</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Request sent </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "student.dashboard"))" class="btn btn-out">Back to dashboard</a></text>; ViewData["Actions"] = __s3; }
+
+@{ special = r.IsSpecial(); }
+<div style="display:flex;align-items:flex-start;justify-content:center;padding-top:44px">
+      <div class="panel pp rs-fluid" style="width:640px;padding:48px 44px;text-align:center">
+        <div class="ring-ok"><i class="bi bi-check-lg" style="font-size:46px;color:var(--green)"></i></div>
+        <h2 style="font-size:28px;margin-bottom:12px">Your request has been submitted</h2>
+        <p style="font-size:15px;color:var(--slate);line-height:1.65;margin:0 0 26px">
+          It was sent to @(special ? "your academic advisor for review" : "the scheduling coordinator of your department"). Keep the request number below — you will
+          need it if you contact the registration office.</p>
+        <div style="background:var(--mint-50);border:1px solid var(--mint);border-radius:14px;padding:22px">
+          <p style="font-size:13px;color:var(--slate-400);margin:0 0 6px;letter-spacing:.06em;
+                    text-transform:uppercase;font-weight:800">Request number</p>
+          <p class="mono" style="font-size:30px;margin:0;letter-spacing:.04em">@(r.Number)</p></div>
+        <div style="text-align:left;margin:26px 0 0">
+          <div class="srow"><span class="k">Type</span>
+            <span class="v">@if (special) { <text><span class="badge b-review">Special request</span></text> } else { <text><span class="badge b-new">Normal request</span></text> }</span></div>
+@if (special) { <text>
+          <div class="srow"><span class="k">Case type</span><span class="v">@(r.SreqCaseType)</span></div>
+</text> } else { <text>
+          <div class="srow"><span class="k">Reason</span><span class="v">@(r.NreqReason)</span></div>
+</text> }
+          <div class="srow"><span class="k">Course</span><span class="v">@(r.Course.Label)</span></div>
+          <div class="srow"><span class="k">Submitted</span><span class="v">@(r.Get(r.Prefix + "_submitted_date").Format("d M Y · H:i"))</span></div>
+          <div class="srow"><span class="k">Now with</span><span class="v">@(special ? (r.Advisor ? r.Advisor.FullName + " — Advisor" : "Academic advisor") : "Scheduling coordinator — " + student.Department.DeptName)</span></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:30px">
+          <a href="@(Php.Route(Url, "student.dashboard"))" class="btn btn-out btn-lg" style="flex:1">Back to dashboard</a>
+          <a href="@(Php.Route(Url, "student.requests.show", new[] { r.TypeSlug, r.Key }))" class="btn btn-g btn-lg" style="flex:1">Track this request</a></div>
+      </div>
+    </div>
+

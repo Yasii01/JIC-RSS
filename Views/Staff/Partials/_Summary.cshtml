@@ -1,0 +1,12 @@
+
+@{
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+<div class="srow"><span class="k">Student</span>
+    <span class="v">@(r.Student.FullName) · @(r.Student.StudentUniversityId)</span></div>
+  <div class="srow"><span class="k">GPA / completed hours</span><span class="v">@(r.Student.StudentGpa != null ? Php.NumberFormat((double)r.Student.StudentGpa, 2) : "—") · @(r.Student.StudentCompletedHours ?? 0) hours</span></div>
+  <div class="srow"><span class="k">Case type</span><span class="v">@(r.SreqCaseType)</span></div>
+  <div class="srow"><span class="k">Course</span><span class="v">@(r.Course.Label)</span></div>
+  <div class="srow" style="align-items:flex-start"><span class="k">Student description</span>
+    <span class="v" style="font-weight:400;line-height:1.65">@(r.SreqDescription)</span></div>

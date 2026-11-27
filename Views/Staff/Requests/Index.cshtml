@@ -1,0 +1,74 @@
+
+@{
+    dynamic @base = Php.V(Model, ViewData, "base");
+    dynamic counts = Php.V(Model, ViewData, "counts");
+    dynamic crumb = Php.V(Model, ViewData, "crumb");
+    dynamic filter = Php.V(Model, ViewData, "filter");
+    dynamic heading = Php.V(Model, ViewData, "heading");
+    dynamic paginator = Php.V(Model, ViewData, "paginator");
+    dynamic q = Php.V(Model, ViewData, "q");
+    dynamic role = Php.V(Model, ViewData, "role");
+}
+@{ dynamic active = null; dynamic isId = null; dynamic url = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+active = (filter != "all" ? 1 : 0) + (q != "" ? 1 : 0);url = p => Php.Route(Url, @base + ".index", Php.ArrayFilter(p + new Props { ["filter"] = filter == "all" ? null : filter, ["q"] = q ?? null }));isId = Php.PregMatch("/^\d{3,9}$/", q);
+}
+@{ ViewData["Title"] = crumb; }
+@{ Func<dynamic, object> __s1 = @<text><b>@(crumb)</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(heading)</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, @base + ".export", Php.ArrayFilterAssoc(new Props { ["filter"] = filter == "all" ? null : filter, ["q"] = q ?? null })))" class="btn btn-out"><i class="bi bi-download"></i> Export list</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="d-flex justify-content-between align-items-center" style="margin-bottom:@(active ? 14 : 18)px">
+      <div class="d-flex gap-2">@foreach (var __it4 in Php.Each(StaffRequests.FILTERS)) { var key = __it4.Key; var label = __it4.Value; <text><a href="@(Php.Route(Url, @base + ".index", Php.ArrayFilterAssoc(new Props { ["filter"] = key == "all" ? null : key, ["q"] = q ?? null })))" class="chipf@(filter == key ? " on" : "")">@(label) · @(counts[key])</a></text> }</div>
+      <div class="d-flex gap-2 align-items-center">
+        <form method="GET" action="@(Php.Route(Url, @base + ".index"))" class="searchbox" role="search"@Html.Raw(q != "" ? " style=\"border-color:var(--green);color:var(--charcoal)\"" : "")><i class="bi bi-search"></i>
+          @if (filter != "all") { <text><input type="hidden" name="filter" value="@(filter)"></text> }
+          <input type="search" name="q" value="@(q)" placeholder="Search by number, ID or course" aria-label="Search by number, ID or course"></form>
+        <span class="chipf@(active ? " on" : "")"><i class="bi bi-funnel@(active ? "-fill" : "")"></i> @(active ? active + " " + Str.Plural("filter", active) : "Filters")</span></div>
+    </div>
+@if (active && paginator.Total > 0) { <text>
+    <div class="d-flex align-items-center gap-2" style="margin-bottom:16px">
+      <span style="font-size:13px;color:var(--slate-400)">Active filters:</span>
+@if (filter != "all") { <text>
+      <a href="@(url(new Props { ["filter"] = null }))" class="chipf" style="padding:6px 11px;font-size:12.5px">Status: @(StaffRequests.FILTERS[filter])
+        <i class="bi bi-x-lg" style="margin-left:6px"></i></a>
+</text> }
+@if (q != "") { <text>
+      <a href="@(url(new Props { ["q"] = null }))" class="chipf" style="padding:6px 11px;font-size:12.5px">@(isId ? "Student ID" : "Search"): @(q)
+        <i class="bi bi-x-lg" style="margin-left:6px"></i></a>
+</text> }
+      <a href="@(Php.Route(Url, @base + ".index"))" style="font-size:13px;font-weight:700;color:var(--emerald);text-decoration:none">Clear all</a></div>
+</text> }
+@if (paginator.Total == 0) { <text>
+    <div class="panel"><div class="empty">
+      <div class="empty-ring"><i class="bi bi-@(active ? "search" : "inbox")" style="font-size:@(active ? 38 : 42)px;color:var(--green)"></i></div>
+@if (active) { <text>
+      <h3 style="font-size:22px;margin-bottom:10px">No request matches your search</h3>
+      <p style="font-size:15px;color:var(--slate);line-height:1.65;max-width:460px;margin:0 auto 24px">
+        @if (q != "") { <text>Nothing was found for <strong>&ldquo;@(q)&rdquo;</strong></text> } else { <text> Nothing was found </text> }
+        @if (filter != "all") { <text> with the status
+        <strong>@(StaffRequests.FILTERS[filter])</strong></text> }. Try a different @(isId ? "ID" : "course code"), or clear the filters to see all the
+        requests of your department.</p>
+      <div class="d-flex gap-2 justify-content-center">
+        <a href="@(url(new Props { ["q"] = null }))" class="btn btn-out">Clear the search</a>
+        <a href="@(Php.Route(Url, @base + ".index"))" class="btn btn-g">Show all requests</a></div>
+</text> } else { <text>
+      <h3 style="font-size:22px;margin-bottom:10px">There is no request here yet</h3>
+      <p style="font-size:15px;color:var(--slate);line-height:1.65;max-width:460px;margin:0 auto">
+        Special requests of your department will appear in this list as soon as they are sent.</p>
+</text> }
+    </div></div>
+</text> } else { <text>
+    <div class="panel"><div class="md-table-scroll"><table><tr><th>Request</th><th>Student</th><th>Course</th><th>Case type</th><th>Submitted</th><th>Docs</th><th>Status</th><th></th></tr>@foreach (var __it5 in Php.Each(paginator)) { var r = __it5.Value; <text><tr><td class="mono">@(r.SreqNumber)</td><td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.Avatar(r.Student))">@(r.Student.Initials)</span><div><strong>@(r.Student.FullName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(r.Student.StudentUniversityId) · GPA @(r.Student.StudentGpa != null ? Php.NumberFormat((double)r.Student.StudentGpa, 2) : "—")</span></div></div></td><td>@(r.Course.CourseCode)</td><td>@(r.SreqCaseType)</td><td>@(r.SreqSubmittedDate.Format("d M Y"))</td><td><i class="bi bi-paperclip"></i> @(r.DocumentsCount)</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = role })</td><td><a href="@(Php.Route(Url, @base + ".show", r.SreqId))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Review</a></td></tr></text> }</table></div></div>
+@if (active) { <text>
+    <p style="font-size:13.5px;color:var(--slate-400);margin:16px 0 0">
+      Showing @(paginator.Total) @(Str.Plural("request", paginator.Total)) that @(paginator.Total == 1 ? "matches" : "match") the search and the filters</p>
+</text> } else { <text>
+    @await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", Props.Merge(Model, new Props { ["paginator"] = paginator, ["noun"] = Str.Plural("request", paginator.Total) }))
+</text> }
+</text> }
+

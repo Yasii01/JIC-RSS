@@ -1,0 +1,64 @@
+
+@{
+    dynamic all = Php.V(Model, ViewData, "all");
+    dynamic c = Php.V(Model, ViewData, "c");
+    dynamic departments = Php.V(Model, ViewData, "departments");
+}
+@{ dynamic chosen = null; }
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ chosen = Php.Collect(TempData.Old("prerequisites", c?.Prerequisites.Pluck("course_id").ToList() ?? new List<object?>())).Select(x => (int)x).ToList(); }
+@{ ViewData["Title"] = c ? "Edit " + c.CourseCode : "Add course"; }
+@{ Func<dynamic, object> __s1 = @<text>Courses / <b>@(c ? c.CourseCode : "New course")</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(c ? "Edit " + c.Label : "Add a course")</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.courses.index"))" class="btn btn-out">Cancel</a><button type="submit" form="course-form" class="btn btn-g">@(c ? "Save changes" : "Create course")</button></text>; ViewData["Actions"] = __s3; }
+
+<form method="POST" action="@(c ? Php.Route(Url, "admin.courses.update", c.CourseId) : Php.Route(Url, "admin.courses.store"))" id="course-form" class="rs-stack" style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+      @Html.AntiForgeryToken() @if (c) { <text> @Html.Method("PUT") </text> }
+      <div class="panel pp">
+        <div class="d-flex align-items-center gap-2" style="margin-bottom:22px">
+          <span class="badge b-new">Course</span>
+          <span style="font-size:13px;color:var(--slate-400)">All fields marked * are required</span></div>
+        <div class="r2 mb-f">
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "course_code", ["label"] = "Course code *", ["value"] = c?.CourseCode, ["required"] = true, ["maxlength"] = "10", ["placeholder"] = "e.g. MIS 451", ["pattern"] = "^[A-Za-z]{2,4} [0-9]{3}$", ["title"] = "2 to 4 letters, a space and 3 digits" })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "course_name", ["label"] = "Course name *", ["value"] = c?.CourseName, ["required"] = true, ["maxlength"] = "120" })
+        </div>
+        <div class="r2 mb-f">
+          @{ Func<dynamic, object> __slot4 = @<text>
+            <option value="">Select the department</option>
+@foreach (var __it1 in Php.Each(departments)) { var d = __it1.Value; <text>
+            <option value="@(d.DeptId)" @((string)TempData.Old("dept_id", c?.DeptId) == (string)d.DeptId ? "selected" : "")>@(d.DeptName)</option>
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "dept_id", ["label"] = "Department *", ["required"] = true, ["slot"] = __slot4 })
+          <div class="r2" style="gap:12px">
+            @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "course_credit_hours", ["type"] = "number", ["label"] = "Credit hours *", ["value"] = c?.CourseCreditHours ?? 3, ["required"] = true, ["min"] = "0", ["max"] = "6" })
+            @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "course_level", ["type"] = "number", ["label"] = "Level *", ["value"] = c?.CourseLevel ?? 1, ["required"] = true, ["min"] = "1", ["max"] = "10" })
+          </div>
+        </div>
+        <div class="mb-f"><label class="form-label">Prerequisites</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;border:1.5px solid var(--line);border-radius:11px;padding:14px" class="rs-stack">
+@foreach (var __it5 in Php.Each(all)) { var other = __it5.Value; <text>
+@{ continue; }
+            <label style="font-size:13.5px;color:var(--slate);display:flex;gap:9px;align-items:center;margin:0">
+              <input type="checkbox" name="prerequisites[]" value="@(other.CourseId)" class="form-check-input" @(Php.InArray(other.CourseId, chosen, true) ? "checked" : "") style="margin:0">
+              <span><strong style="color:var(--charcoal)">@(other.CourseCode)</strong> @(other.CourseName)</span></label>
+</text> }
+          </div>
+          @if (Html.ErrorHas("prerequisites.*")) { <text><p class="err"><i class="bi bi-exclamation-circle-fill"></i> @(Html.ErrorFirst("prerequisites.*"))</p></text> }
+        </div>
+        <label style="font-size:14px;color:var(--slate);display:flex;gap:11px;align-items:flex-start;margin:6px 0 0">
+          <input type="checkbox" name="course_is_active" value="1" class="form-check-input" @(TempData.Old("course_is_active", c ? c.CourseIsActive : true) ? "checked" : "") style="margin:3px 0 0">
+          <span>The course is active — students can choose it in a request.</span></label>
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:26px;
+                    padding-top:22px;border-top:1px solid var(--line)">
+          <a href="@(Php.Route(Url, "admin.courses.index"))" class="btn btn-out">Cancel</a>
+          <button type="submit" class="btn btn-g btn-lg">@(c ? "Save changes" : "Create course")</button></div>
+      </div>
+      <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)">
+        <h4 style="font-size:15px;margin-bottom:12px">Course rules</h4>
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0 0 12px">The code is 2 to 4 capital letters, a space and 3 digits — for example MIS 451.</p>
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0">A course cannot be its own prerequisite. Sections are opened each semester by the registration office.</p>
+      </div>
+    </form>
+

@@ -1,0 +1,16 @@
+
+@{ dynamic arcs = null; dynamic c = null; dynamic g = null; dynamic total = null; }
+
+
+
+
+@{
+    dynamic segments = Model.Get<object>("segments", new List<object?>());
+    dynamic size = Model.Get<object>("size", "sm");
+    dynamic label = Model.Get<object>("label", "requests");
+}
+@{
+g = Chart.RINGS[size];c = g["box"] / 2;arcs = Chart.Donut(segments, g["r"]);total = Php.ArraySum(Php.ArrayColumn(segments, "value"));
+}
+<svg viewBox="0 0 @(g["box"]) @(g["box"])" width="@(g["box"])" height="@(g["box"])">@{ var __f1 = Php.Each(arcs).ToList(); }
+@if (__f1.Count > 0) { foreach (var __it1 in __f1) { var a = __it1.Value; <text><circle cx="@(c)" cy="@(c)" r="@(g["r"])" fill="none" stroke="@(a["color"])" stroke-width="@(g["stroke"])" stroke-dasharray="@(a["dash"]) @(a["gap"])" stroke-dashoffset="@(a["offset"])" transform="rotate(-90 @(c) @(c))"/></text> } } else { <text><circle cx="@(c)" cy="@(c)" r="@(g["r"])" fill="none" stroke="#E6EFEC" stroke-width="@(g["stroke"])"/></text> }<text x="@(c)" y="@(g["n_y"])" text-anchor="middle" font-size="27" font-weight="800" fill="#1F2A2E">@(total)</text><text x="@(c)" y="@(g["l_y"])" text-anchor="middle" font-size="@(g["l_size"])" fill="#93A0A3">@(label)</text></svg>

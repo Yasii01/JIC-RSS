@@ -1,0 +1,48 @@
+
+@{
+    dynamic applied = Php.V(Model, ViewData, "applied");
+    dynamic avg = Php.V(Model, ViewData, "avg");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+    dynamic waiting = Php.V(Model, ViewData, "waiting");
+}
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Accepted requests"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Accepted requests</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Requests ready to be applied </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "coordinator.accepted.export"))" class="btn btn-out"><i class="bi bi-download"></i> Export</a></text>; ViewData["Actions"] = __s3; }
+
+@await Html.PartialAsync("~/Views/Shared/_Flash.cshtml", Model)
+<div class="g4" style="margin-bottom:20px">
+      <div class="kpi"><div class="ico" style="background:var(--mint-50);color:var(--green)">
+        <i class="bi bi-inbox"></i></div><p class="n">@(rows.Count())</p><p class="c">Waiting to be applied</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-calendar2-check"></i></div><p class="n">@(applied)</p><p class="c">Applied this semester</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--gold-50);color:var(--gold-700)">
+        <i class="bi bi-people-fill"></i></div><p class="n">@(waiting)</p><p class="c">Students in the queue</p></div>
+      <div class="kpi"><div class="ico" style="background:#EDF1F0;color:var(--slate)">
+        <i class="bi bi-stopwatch"></i></div><p class="n">@(avg != null ? avg + " min" : "—")</p><p class="c">Average handling time</p></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h4 style="font-size:16px">Signed and ready to apply</h4>
+        <span style="font-size:13px;color:var(--slate-400)">Both academic signatures present</span></div>
+      <div class="md-table-scroll"><table>
+        <tr><th>Request</th><th>Student</th><th>Course</th><th>Case type</th>
+            <th>Signatures</th><th>Accepted</th><th></th></tr>
+@{ var __f4 = Php.Each(rows).ToList(); }
+@if (__f4.Count > 0) { foreach (var __it4 in __f4) { var r = __it4.Value; <text>
+        <tr><td class="mono">@(r.SreqNumber)</td>
+          <td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.Avatar(r.Student))">@(r.Student.Initials)</span>
+            <div><strong>@(r.Student.FullName)</strong><br>
+            <span style="font-size:12.5px;color:var(--slate-400)">@(r.Student.StudentUniversityId) · GPA @(r.Student.StudentGpa != null ? Php.NumberFormat((double)r.Student.StudentGpa, 2) : "—")</span></div></div></td>
+          <td>@(r.Course.CourseCode)</td><td>@(r.SreqCaseType)</td>
+          <td><span class="badge b-ok"><i class="bi bi-patch-check-fill"></i> @(r.SignatureCount) of 2</span></td>
+          <td>@(r.SreqHodDecisionDate.Format("d M Y"))</td>
+          <td><a href="@(Php.Route(Url, "coordinator.special.apply", r.SreqId))" style="font-size:13.5px;font-weight:700;color:var(--emerald);
+             text-decoration:none">Apply</a></td></tr>
+</text> } } else { <text>
+        <tr><td colspan="7" style="color:var(--slate-400)">No accepted request is waiting to be applied.</td></tr>
+</text> }
+      </table></div>
+    </div>
+

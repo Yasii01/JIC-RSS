@@ -1,0 +1,108 @@
+
+@{
+    dynamic departments = Php.V(Model, ViewData, "departments");
+    dynamic l = Php.V(Model, ViewData, "l");
+    dynamic role = Php.V(Model, ViewData, "role");
+    dynamic user = Php.V(Model, ViewData, "user");
+}
+@{ dynamic R = null; dynamic bad = null; dynamic p = null; dynamic v = null; }
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+R = UserController.ROLES;p = R[role].Prefix;v = col => user?.Get(col);bad = Html.ErrorAll().Length;
+}
+@{ ViewData["Title"] = (user ? "Edit" : "Add") + " " + Php.Strtolower(R[role].One); }
+@{ Func<dynamic, object> __s1 = @<text>Users / <b>@(user ? user.FullName : "New " + Php.Strtolower(R[role].One))</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(user ? "Edit the account of " + user.FullName : (Php.PregMatch("/^[aeiou]/i", R[role].One) ? "Add an " : "Add a ") + Php.Strtolower(R[role].One))</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.users.index", new Props { ["role"] = role }))" class="btn btn-out">Cancel</a><button type="submit" form="user-form" class="btn btn-g">@(user ? "Save changes" : "Create account")</button></text>; ViewData["Actions"] = __s3; }
+
+@if (bad) { <text>
+<div class="alert-bad" style="margin-bottom:20px">
+      <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+      <div><strong>The account was not saved — @(bad) @(bad == 1 ? "field needs" : "fields need") your attention.</strong><br>
+        Correct the highlighted fields and save again.</div></div>
+</text> }
+<form method="POST" action="@(user ? Php.Route(Url, "admin.users.update", new[] { role, user.Key }) : Php.Route(Url, "admin.users.store"))" id="user-form" class="rs-stack" style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+      @Html.AntiForgeryToken() @if (user) { <text> @Html.Method("PUT") </text> }
+      <input type="hidden" name="role" value="@(role)">
+      <div class="panel pp">
+@if (!(user)) { <text>
+        <p class="form-label" style="margin-bottom:10px">Type of account</p>
+        <div class="d-flex gap-2" style="margin-bottom:24px;flex-wrap:wrap">@foreach (var __it4 in Php.Each(R)) { var key = __it4.Key; var info = __it4.Value; <text><a href="@(Php.Route(Url, "admin.users.create", new Props { ["role"] = key }))" class="chipf@(role == key ? " on" : "")">@(info["one"])</a></text> }</div>
+</text> }
+@if (role == "hod" && !user && departments.IsEmpty()) { <text>
+        <div class="alert-info" style="margin-bottom:22px">
+          <i class="bi bi-info-circle-fill" style="font-size:16px"></i>
+          <div><strong>Every department already has a head of department.</strong><br>
+            A department has exactly one head. To appoint a new head, edit the current head's account in
+            <a href="@(Php.Route(Url, "admin.users.index", new Props { ["role"] = "hod" }))" style="color:var(--green);font-weight:700">Heads of department</a>,
+            or <a href="@(Php.Route(Url, "admin.departments.create"))" style="color:var(--green);font-weight:700">add a new department</a> first.</div></div>
+</text> }
+        <div class="d-flex align-items-center gap-2" style="margin-bottom:22px">
+          <span class="badge b-new">@(R[role].One)</span>
+          <span style="font-size:13px;color:var(--slate-400)">All fields marked * are required</span></div>
+        <div class="r2 mb-f">
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "first_name", ["label"] = "First name *", ["value"] = v(p + "_fname"), ["required"] = true, ["maxlength"] = "50" })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "last_name", ["label"] = "Last name *", ["value"] = v(p + "_lname"), ["required"] = true, ["maxlength"] = "50" })
+        </div>
+        <div class="r2 mb-f">
+@if (role == "student") { <text>
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "staff_id", ["label"] = "University ID *", ["value"] = v("student_university_id"), ["required"] = true, ["inputmode"] = "numeric", ["maxlength"] = "9", ["pattern"] = "^[0-9]{9}$", ["placeholder"] = "9 digits, e.g. 431200123", ["oninput"] = "this.value=this.value.replace(/[^0-9]/g,'')" })
+</text> } else { <text>
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "staff_id", ["label"] = "Staff ID *", ["value"] = v(R[role].Id), ["required"] = true, ["maxlength"] = "12", ["placeholder"] = "e.g. ADV-1041" })
+</text> }
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "phone", ["type"] = "tel", ["label"] = "Mobile number *", ["value"] = v(p + "_phone"), ["placeholder"] = "05X XXX XXXX", ["required"] = true, ["inputmode"] = "numeric", ["maxlength"] = "12", ["pattern"] = RssPhone.HTML_PATTERN, ["oninput"] = "this.value=this.value.replace(/[^0-9]/g,'')" })
+        </div>
+        @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "email", ["type"] = "email", ["label"] = "University email *", ["wrap"] = "mb-f", ["value"] = v(p + "_email"), ["required"] = true, ["pattern"] = "^[^@\s]+@jic\.edu\.sa$", ["hint"] = "Only addresses ending in @jic.edu.sa are accepted." })
+        <div class="r2 mb-f">
+@if (role != "admin") { <text>
+          @{ Func<dynamic, object> __slot5 = @<text>
+            <option value="">Select the department</option>
+@foreach (var __it1 in Php.Each(departments)) { var d = __it1.Value; <text>
+            <option value="@(d.DeptId)" @((string)TempData.Old("dept_id", v("dept_id")) == (string)d.DeptId ? "selected" : "")>@(d.DeptName)</option>
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "dept_id", ["label"] = "Department *", ["required"] = true, ["slot"] = __slot5 })
+</text> }
+@if (role == "student") { <text>
+          @{ Func<dynamic, object> __slot6 = @<text>
+            <option value="">Select the level</option>
+@for (l = 1;l <= 10;l++) { <text>
+            <option value="@(l)" @((string)TempData.Old("academic_level", v("student_academic_level")) == (string)l ? "selected" : "")>Level @(l)</option>
+</text> }
+          </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "academic_level", ["label"] = "Academic level *", ["required"] = true, ["slot"] = __slot6 })
+</text> }
+        </div>
+@if (role == "student") { <text>
+        <div class="r2 mb-f">
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "gpa", ["type"] = "number", ["label"] = "GPA", ["value"] = v("student_gpa"), ["step"] = "0.01", ["min"] = "0", ["max"] = "4", ["placeholder"] = "0.00 – 4.00" })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "completed_hours", ["type"] = "number", ["label"] = "Completed hours", ["value"] = v("student_completed_hours"), ["min"] = "0", ["max"] = "200" })
+        </div>
+</text> }
+        <p style="font-weight:800;font-size:16.5px;margin:34px 0 24px">Password</p>
+        <div class="r2 mb-f">
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "password", ["type"] = "password", ["label"] = user ? "New password" : "Password *", ["placeholder"] = user ? "Leave empty to keep the current one" : "At least 8 characters", ["minlength"] = "8", ["pattern"] = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$", ["autocomplete"] = "new-password", ["required"] = !user })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "password_confirmation", ["type"] = "password", ["label"] = user ? "Confirm password" : "Confirm password *", ["placeholder"] = "Repeat the password", ["autocomplete"] = "new-password", ["required"] = !user, ["data-rs-check"] = "match", ["data-rs-match"] = "password", ["data-rs-ok"] = "Both passwords match" })
+        </div>
+        <label style="font-size:14px;color:var(--slate);display:flex;gap:11px;align-items:flex-start;margin:6px 0 0">
+          <input type="checkbox" name="is_active" value="1" class="form-check-input" @(TempData.Old("is_active", user ? user.IsActive() : true) ? "checked" : "") style="margin:3px 0 0">
+          <span>The account is active — the person can log in.</span></label>
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:26px;
+                    padding-top:22px;border-top:1px solid var(--line)">
+          <a href="@(Php.Route(Url, "admin.users.index", new Props { ["role"] = role }))" class="btn btn-out">Cancel</a>
+          <button type="submit" class="btn btn-g btn-lg">@(user ? "Save changes" : "Create account")</button></div>
+      </div>
+      <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)">
+        <h4 style="font-size:15px;margin-bottom:12px">Before you save</h4>
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0 0 12px">
+          The person logs in with the university email and this password, on the same log-in page as everybody else.</p>
+@if (role == "hod") { <text>
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0 0 12px">A department has exactly one head of department.</p>
+</text> }
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0">
+          Deactivating keeps every request and signature of the account; it only blocks the log-in.</p>
+      </div>
+    </form>
+

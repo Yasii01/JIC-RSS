@@ -1,0 +1,47 @@
+
+@{
+    dynamic accounts = Php.V(Model, ViewData, "accounts");
+    dynamic avgDays = Php.V(Model, ViewData, "avgDays");
+    dynamic departments = Php.V(Model, ViewData, "departments");
+    dynamic latest = Php.V(Model, ViewData, "latest");
+    dynamic open = Php.V(Model, ViewData, "open");
+    dynamic received = Php.V(Model, ViewData, "received");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Dashboard"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Dashboard</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>System overview </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.users.create"))" class="btn btn-g"><i class="bi bi-person-plus"></i> Add user</a></text>; ViewData["Actions"] = __s3; }
+
+<div class="g4" style="margin-bottom:20px">
+      <div class="kpi"><div class="ico" style="background:var(--mint-50);color:var(--green)">
+        <i class="bi bi-people"></i></div><p class="n">@(accounts.Sum("active"))</p><p class="c">Active accounts</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-files"></i></div><p class="n">@(received)</p><p class="c">Requests this semester</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--gold-50);color:var(--gold-700)">
+        <i class="bi bi-hourglass-split"></i></div><p class="n">@(open)</p><p class="c">Requests still open</p></div>
+      <div class="kpi"><div class="ico" style="background:#EDF1F0;color:var(--slate)">
+        <i class="bi bi-stopwatch"></i></div><p class="n">@(avgDays != null ? avgDays + " d" : "—")</p><p class="c">Average decision time</p></div>
+    </div>
+    <div class="rs-stack" style="display:grid;grid-template-columns:1fr 380px;gap:20px">
+      <div>
+        <div class="panel" style="margin-bottom:20px">
+          <div class="ph"><h4 style="font-size:16px">Accounts by role</h4>
+            <a href="@(Php.Route(Url, "admin.users.index"))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Manage users</a></div>
+          <div class="md-table-scroll"><table><tr><th>Role</th><th>Active</th><th>Inactive</th><th>Total</th><th></th></tr>@foreach (var __it4 in Php.Each(accounts)) { var a = __it4.Value; <text><tr><td><strong>@(a["label"])</strong></td><td>@(a["active"])</td><td>@(a["total"] - a["active"])</td><td>@(a["total"])</td><td><a href="@(Php.Route(Url, "admin.users.index", new Props { ["role"] = a["key"] }))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">View</a></td></tr></text> }</table></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h4 style="font-size:16px">Departments</h4>
+            <a href="@(Php.Route(Url, "admin.departments.index"))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Manage departments</a></div>
+          <div class="md-table-scroll"><table><tr><th>Code</th><th>Department</th><th>Students</th></tr>@foreach (var __it5 in Php.Each(departments)) { var d = __it5.Value; <text><tr><td class="mono">@(d.DeptCode)</td><td>@(d.DeptName)</td><td>@(d.StudentsCount)</td></tr></text> }</table></div>
+        </div>
+      </div>
+      <div class="panel pp">
+        <h4 style="font-size:15px;margin-bottom:18px">Latest activity</h4>
+        @await Html.PartialAsync("~/Views/Admin/Partials/_ActivityItems.cshtml", Props.Merge(Model, new Props { ["items"] = latest }))
+        <a href="@(Php.Route(Url, "admin.activity"))" class="btn btn-out" style="display:block;text-align:center;margin-top:20px">Open the activity log</a>
+      </div>
+    </div>
+

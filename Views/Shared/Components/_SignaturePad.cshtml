@@ -1,0 +1,26 @@
+
+
+
+@{
+    dynamic name = Model.Get<object>("name", null);
+    dynamic role = Model.Get<object>("role", null);
+    dynamic certificate = Model.Get<object>("certificate", null);
+    dynamic validUntil = Model.Get<object>("validUntil", Php.Config("jicrss.certificate_valid_until"));
+}
+<div class="sigpad">
+  <div class="sigpad-head">
+    <span><i class="bi bi-vector-pen"></i> Your digital signature</span>
+    <span class="badge b-ok"><i class="bi bi-patch-check-fill"></i> Certificate valid</span>
+  </div>
+  <div class="sigpad-area">
+    @await Html.PartialAsync("~/Views/Shared/Components/_SignatureInk.cshtml", new Props { ["name"] = name, ["pad"] = true })
+    <p class="sigpad-hint">Signature on file</p>
+  </div>
+  <div class="sigpad-rule"></div>
+  <div class="sigpad-foot">
+    <div><p class="sigpad-name">@(name)</p><p class="sigpad-role">@(role)</p></div>
+    <div style="text-align:right">
+      <p class="sigpad-role">Certificate @(certificate)</p>
+      <p class="sigpad-role">Valid until @(Clock.Parse(validUntil).Format("d M Y"))</p></div>
+  </div>
+</div>

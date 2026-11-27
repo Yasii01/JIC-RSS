@@ -1,0 +1,62 @@
+
+@{
+    dynamic bars = Php.V(Model, ViewData, "bars");
+    dynamic cases = Php.V(Model, ViewData, "cases");
+    dynamic donut = Php.V(Model, ViewData, "donut");
+    dynamic kpi = Php.V(Model, ViewData, "kpi");
+    dynamic me = Php.V(Model, ViewData, "me");
+    dynamic range = Php.V(Model, ViewData, "range");
+    dynamic total = Php.V(Model, ViewData, "total");
+    dynamic waiting = Php.V(Model, ViewData, "waiting");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Dashboard"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Dashboard</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Dashboard </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "advisor.requests.index"))" class="btn btn-g"><i class="bi bi-inboxes"></i> Special requests</a></text>; ViewData["Actions"] = __s3; }
+
+<div class="g4" style="margin-bottom:20px">
+      <div class="kpi"><div class="ico" style="background:var(--gold-50);color:var(--gold-700)">
+        <i class="bi bi-hourglass-split"></i></div><p class="n">@(kpi["waiting"])</p><p class="c">Waiting for your decision @if (kpi["overdue"]) { <text>· <span style="color:var(--danger);font-weight:700">@(kpi["overdue"]) overdue</span></text> }</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-check2-circle"></i></div><p class="n">@(kpi["accepted"])</p><p class="c">Accepted this semester</p></div>
+      <div class="kpi"><div class="ico" style="background:var(--danger-50);color:var(--danger)">
+        <i class="bi bi-x-circle"></i></div><p class="n">@(kpi["rejected"])</p><p class="c">Rejected this semester</p></div>
+      <div class="kpi"><div class="ico" style="background:#EDF1F0;color:var(--slate)">
+        <i class="bi bi-stopwatch"></i></div><p class="n">@(kpi["avg_days"] != null ? kpi["avg_days"] + " d" : "—")</p><p class="c">Average time to decide</p></div>
+    </div>
+    <div class="adv-charts">
+      <div class="panel pp" style="text-align:center">
+        <h4 style="font-size:15px;margin-bottom:4px;text-align:left">Requests by decision</h4>
+        <p style="font-size:12.5px;color:var(--slate-400);margin:0 0 10px;text-align:left">Semester @(Php.Config("jicrss.semester")) · @(me.Department.DeptName)</p>
+        @await Html.PartialAsync("~/Views/Shared/Components/_ChartDonut.cshtml", new Props { ["segments"] = donut })
+        <div style="display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap">@foreach (var __it4 in Php.Each(donut)) { var seg = __it4.Value; <text><span style="font-size:12px;font-weight:700;color:var(--slate)"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:@(seg["color"]);margin-right:5px"></span>@(seg["label"]) @(seg["value"])</span></text> }</div>
+      </div>
+      <div class="panel pp adv-months">
+        <h4 style="font-size:15px;margin-bottom:4px">Requests received per month</h4>
+        <p style="font-size:12.5px;color:var(--slate-400);margin:0 0 6px">@Html.Raw(Php.StrReplace(" – ", " &ndash; ", Php.E(range)))</p>
+        @await Html.PartialAsync("~/Views/Shared/Components/_ChartBars.cshtml", new Props { ["variant"] = "monthly", ["bars"] = bars })
+      </div>
+      <div class="panel pp">
+        <h4 style="font-size:15px;margin-bottom:4px">By case type</h4>
+        <p style="font-size:12.5px;color:var(--slate-400);margin:0 0 16px">@(total) @(Str.Plural("request", total)) this semester</p>
+@{ var __f5 = Php.Each(cases).ToList(); }
+@if (__f5.Count > 0) { foreach (var __it5 in __f5) { var type = __it5.Key; var n = __it5.Value; <text>
+        <div style="margin-bottom:14px">
+          <div class="d-flex justify-content-between" style="font-size:13px;margin-bottom:6px"><span style="color:var(--charcoal);font-weight:600">@(type)</span><b style="color:var(--charcoal)">@(n)</b></div>
+          <div style="height:8px;border-radius:99px;background:#E6EFEC;overflow:hidden"><div style="height:100%;width:@(Php.Round(n / Php.Max(1, total) * 100))%;border-radius:99px;background:linear-gradient(90deg,#148A66,#1FA37A)"></div></div>
+        </div>
+</text> } } else { <text>
+        <p style="font-size:13.5px;color:var(--slate-400);margin:0">No request this semester yet.</p>
+</text> }
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h4 style="font-size:16px">Waiting for your decision</h4>
+        <a href="@(Php.Route(Url, "advisor.requests.index"))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">View all</a></div>
+      <div class="md-table-scroll"><table><tr><th>Request</th><th>Student</th><th>Course</th><th>Case type</th><th>Submitted</th><th>Docs</th><th>Status</th><th></th></tr>@{ var __f6 = Php.Each(waiting).ToList(); }
+@if (__f6.Count > 0) { foreach (var __it6 in __f6) { var r = __it6.Value; <text><tr><td class="mono">@(r.SreqNumber)</td><td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.Avatar(r.Student))">@(r.Student.Initials)</span><div><strong>@(r.Student.FullName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(r.Student.StudentUniversityId) · GPA @(r.Student.StudentGpa != null ? Php.NumberFormat((double)r.Student.StudentGpa, 2) : "—")</span></div></div></td><td>@(r.Course.CourseCode)</td><td>@(r.SreqCaseType)</td><td>@(r.SreqSubmittedDate.Format("d M Y"))</td><td><i class="bi bi-paperclip"></i> @(r.DocumentsCount)</td><td>@await Html.PartialAsync("~/Views/Shared/Components/_StatusBadge.cshtml", new Props { ["request"] = r, ["viewer"] = "advisor" })</td><td><a href="@(Php.Route(Url, "advisor.requests.show", r.SreqId))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">Review</a></td></tr></text> } } else { <text><tr><td colspan="8" style="color:var(--slate-400)">No request is waiting for your decision.</td></tr></text> }</table></div>
+    </div>
+

@@ -1,0 +1,14 @@
+
+@{
+    dynamic comment = Php.V(Model, ViewData, "comment");
+    dynamic date = Php.V(Model, ViewData, "date");
+    dynamic decision = Php.V(Model, ViewData, "decision");
+    dynamic role = Php.V(Model, ViewData, "role");
+    dynamic who = Php.V(Model, ViewData, "who");
+}
+@{ dynamic label = null; dynamic ok = null; dynamic sigRole = null; }
+
+@{
+label = role == "advisor" ? "Academic advisor" : "Head of department";sigRole = role == "advisor" ? "Academic Advisor" : "Head of Department";ok = decision == "Accepted";
+}
+<div class="cmt" style="margin-bottom:0;@(ok ? "border-color:#A5DEC8;background:var(--emerald-50)" : "border-color:#F4C4BF;background:var(--danger-50)")"><div class="cmt-h"><span class="cmt-av" style="background:@(role == "advisor" ? "var(--emerald)" : "var(--green)")">@(who.Initials)</span><div style="flex:1"><p style="margin:0;font-size:14px;font-weight:800">@(who.FullName)</p><p style="margin:0;font-size:12.5px;color:var(--slate-400)">@(label) · @(date.Format("d M Y, H:i"))</p></div><span class="badge @(ok ? "b-ok" : "b-bad")">@(decision)</span></div>@if (comment) { <text><p style="margin:0;font-size:14px;color:var(--slate);line-height:1.65">@(comment)</p></text> }@await Html.PartialAsync("~/Views/Shared/Components/_Signature.cshtml", new Props { ["name"] = who.FullName, ["role"] = sigRole, ["date"] = date, ["certificate"] = Signature.Certificate(role, who) })</div>

@@ -1,0 +1,22 @@
+
+@{
+    dynamic q = Php.V(Model, ViewData, "q");
+    dynamic rows = Php.V(Model, ViewData, "rows");
+}
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = "Schedules"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Schedules</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>Student schedules — semester @(Php.Config("jicrss.semester"))</text>; ViewData["Heading"] = __s2; }
+
+
+<div class="d-flex justify-content-between align-items-center" style="margin-bottom:18px">
+      <div class="d-flex gap-2"><span class="chipf on">Students · @(rows.Total)</span></div>
+      <form method="GET" action="@(Php.Route(Url, "coordinator.schedules"))" class="searchbox" role="search"@Html.Raw(q != "" ? " style=\"border-color:var(--green);color:var(--charcoal)\"" : "")><i class="bi bi-search"></i>
+        <input type="search" name="q" value="@(q)" placeholder="Search by name or university ID" aria-label="Search by name or university ID"></form>
+    </div>
+    <div class="panel"><div class="md-table-scroll"><table><tr><th>Student</th><th>Level</th><th>Courses registered</th><th>Completed hours</th><th>Status</th><th></th></tr>@{ var __f3 = Php.Each(rows).ToList(); }
+@if (__f3.Count > 0) { foreach (var __it3 in __f3) { var s = __it3.Value; <text><tr><td><div class="stu"><span class="stu-av" style="background:@(StaffRequests.Avatar(s))">@(s.Initials)</span><div><strong>@(s.FullName)</strong><br><span style="font-size:12.5px;color:var(--slate-400)">@(s.StudentUniversityId) · GPA @(s.StudentGpa != null ? Php.NumberFormat((double)s.StudentGpa, 2) : "—")</span></div></div></td><td>@(s.StudentAcademicLevel)</td><td>@(s.Courses)</td><td>@(s.StudentCompletedHours ?? 0)</td><td><span class="badge @(s.StudentIsActive ? "b-ok" : "b-done")">@(s.StudentIsActive ? "Active" : "Inactive")</span></td><td><a href="@(Php.Route(Url, "coordinator.schedules", new Props { ["student"] = s.StudentId }))" style="font-size:13.5px;font-weight:700;color:var(--emerald);text-decoration:none">View schedule</a></td></tr></text> } } else { <text><tr><td colspan="6" style="color:var(--slate-400)">No student matches your search.</td></tr></text> }</table></div></div>
+    @await Html.PartialAsync("~/Views/Shared/_Pager.cshtml", Props.Merge(Model, new Props { ["paginator"] = rows, ["noun"] = Str.Plural("student", rows.Total) }))
+

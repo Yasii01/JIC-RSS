@@ -1,0 +1,38 @@
+
+@{
+    dynamic team = Php.V(Model, ViewData, "team");
+}
+
+<aside class="auth-aside">
+  @await Html.PartialAsync("~/Views/Shared/Svg/_AuthAsideRings.cshtml", Model)
+  <div class="aside-blob"></div>
+  <div class="brand on-dark" style="position:relative">
+    <span class="brand-mark"></span>
+    <span class="wordmark">JIC <em>RSS</em>
+      <span class="sub">Registration Support System</span></span>
+  </div>
+  <div>
+    <p class="aside-q">Every registration<br>request, in one place.</p>
+    <ul class="aside-list">
+      <li><span class="aside-ic"><i class="bi bi-journal-plus"></i></span>
+        Add a course or send a special request</li>
+      <li><span class="aside-ic"><i class="bi bi-eye"></i></span>
+        Follow every stage with its date</li>
+      <li><span class="aside-ic"><i class="bi bi-vector-pen"></i></span>
+        Read the signed decision behind it</li>
+    </ul>
+    <div class="aside-card">
+      <p style="margin:0;font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.92)">
+        &ldquo;I send the form from my phone and I can see exactly who is holding it.&rdquo;</p>
+      <div class="d-flex align-items-center gap-3" style="margin-top:14px">
+        <span class="face" style="background:var(--mint);color:var(--green-900);margin:0;
+          border-color:rgba(255,255,255,.25)">@(team["student"]["initials"])</span>
+        <div><p style="margin:0;font-size:13.5px;font-weight:800">@(team["student"]["name"])</p>
+          <p style="margin:0;font-size:12px;color:rgba(255,255,255,.65)">
+            @(team["student"]["dept"])</p></div>
+      </div>
+    </div>
+  </div>
+  <p style="position:relative;font-size:13.5px;color:rgba(255,255,255,.65);margin:0">
+    Need help? registration@jic.edu.sa · +966 13 340 0000</p>
+</aside>

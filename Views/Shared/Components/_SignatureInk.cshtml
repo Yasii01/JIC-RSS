@@ -1,0 +1,15 @@
+
+@{ dynamic @base = null; dynamic end = null; dynamic est = null; dynamic f = null; dynamic h = null; dynamic len = null; dynamic tilt = null; dynamic w = null; dynamic x0 = null; }
+
+
+
+
+
+@{
+    dynamic name = Model.Get<object>("name", null);
+    dynamic pad = Model.Get<object>("pad", false);
+}
+@{
+h = Php.Crc32(name);len = Php.MbStrlen(name);est = len * 14;w = Php.Min(208, est);tilt =  - 2 - (h % 5);x0 = 12;@base = 48;end = x0 + w;f = new[] { Php.Sprintf("M%.1f %d C %.1f %d, %.1f %d, %.1f %d", end - 22, @base + 4, end + 6, @base + 10, x0 + w * 0.55, @base + 16, x0 + w * 0.18, @base + 12), Php.Sprintf("M%.1f %d C %.1f %d, %.1f %d, %.1f %d", x0 + 6, @base + 10, x0 + w * 0.4, @base + 18, x0 + w * 0.8, @base + 15, end + 4, @base + 6), Php.Sprintf("M%.1f %d Q %.1f %d, %.1f %d T %.1f %d", x0 + w * 0.3, @base + 13, x0 + w * 0.55, @base + 19, x0 + w * 0.78, @base + 12, end + 2, @base + 9) }new[] { h % 3 };
+}
+<svg viewBox="0 0 245 70" width="@(pad ? 250 : 200)" height="@(pad ? 71 : 57)" fill="none" role="img" aria-label="Signature of @(name)"><g transform="rotate(@(tilt) @(x0) @(@base))"><text x="@(x0)" y="@(@base)" font-family="'Mrs Saint Delafield', 'Segoe Script', cursive" font-size="42" style="fill:var(--green-900)" textLength="@(w)" lengthAdjust="spacingAndGlyphs">@(name)</text><path d="@(f)" style="stroke:var(--green-900)" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></g></svg>

@@ -1,0 +1,30 @@
+
+@{
+    dynamic accounts = Php.V(Model, ViewData, "accounts");
+    dynamic permissions = Php.V(Model, ViewData, "permissions");
+}
+@{ dynamic cols = null; }
+
+
+
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{
+cols = new Props { ["student"] = "Student", ["advisor"] = "Advisor", ["hod"] = "Head of dept.", ["coordinator"] = "Coordinator", ["admin"] = "Admin" };
+}
+@{ ViewData["Title"] = "Roles & permissions"; }
+@{ Func<dynamic, object> __s1 = @<text><b>Roles &amp; permissions</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>What each role can do </text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.users.index"))" class="btn btn-out"><i class="bi bi-people"></i> Manage users</a></text>; ViewData["Actions"] = __s3; }
+
+<div class="alert-info" style="margin-bottom:20px">
+      <i class="bi bi-info-circle-fill" style="font-size:16px"></i>
+      <div>The five roles are fixed by the system: each one is its own account table with its own log-in.
+        To change what a person can do, activate or deactivate the account, or create an account in another role.</div></div>
+    <div class="g4 rs-stack" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px">
+@foreach (var __it4 in Php.Each(accounts)) { var a = __it4.Value; <text>
+      <div class="kpi"><p class="n" style="margin-top:0">@(a["active"])</p><p class="c">@(a["label"]) active</p></div>
+</text> }
+    </div>
+    <div class="panel"><div class="md-table-scroll"><table><tr><th>Permission</th>@foreach (var __it5 in Php.Each(cols)) { var label = __it5.Value; <text><th style="text-align:center">@(label)</th></text> }</tr>@foreach (var __it6 in Php.Each(permissions)) { var perm = __it6.Key; var roles = __it6.Value; <text><tr><td>@(perm)</td>@foreach (var __it7 in Php.Each(cols)) { var key = __it7.Key; var label = __it7.Value; <text><td style="text-align:center">@if (Php.InArray(key, roles, true)) { <text><i class="bi bi-check-circle-fill" style="color:var(--green);font-size:17px" aria-label="Yes"></i></text> } else { <text><span style="color:var(--slate-400)">—</span></text> }</td></text> }</tr></text> }</table></div></div>
+

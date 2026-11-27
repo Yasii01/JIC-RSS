@@ -1,0 +1,69 @@
+
+@{
+    dynamic rememberedEmail = Php.V(Model, ViewData, "rememberedEmail");
+    dynamic waitUntil = Php.V(Model, ViewData, "waitUntil");
+}
+
+
+
+@{ Layout = "~/Views/Shared/_PublicLayout.cshtml"; }
+@{ ViewData["Title"] = "Log in"; }
+@section Head {<link href="@(Url.Content("~/" + "css/rs-auth.css"))" rel="stylesheet">}
+
+<div class="login-page">
+  @await Html.PartialAsync("~/Views/Shared/Svg/_AuthAsideRings.cshtml", Model)
+  <div class="login-top">
+    <a href="@(Php.Route(Url, "home"))"><i class="bi bi-arrow-left"></i> Back to home</a>
+    <a href="@(Php.Route(Url, "password.forgot"))" class="login-top-help"><i class="bi bi-question-circle"></i> Need help?</a>
+  </div>
+  <div class="login-wrap">
+    <form method="POST" action="@(Php.Route(Url, "login.attempt"))" class="login-card" data-rs-busy="Signing in…">
+      @Html.AntiForgeryToken()
+      <div class="login-brand"><div class="brand"><span class="brand-mark"></span>
+        <span class="wordmark">JIC <em>RSS</em><span class="sub">Registration Support System</span></span></div></div>
+      <h1>Welcome back</h1>
+      <p class="login-sub">Sign in with your university email.<br>One log-in for students and staff.</p>
+@if (waitUntil) { <text>
+      <div class="alert-bad" style="margin-bottom:20px" data-rs-wait-box>
+        <i class="bi bi-shield-lock-fill" style="font-size:17px"></i>
+        <div><strong>Too many attempts from this device.</strong><br>
+          For your security, you can try again in <b data-rs-wait-until="@(waitUntil)" data-rs-lock="#login-btn">—</b>.</div></div>
+</text> } else if (TempData.Session("login_failed")) { <text>
+      <div class="alert-bad" style="margin-bottom:20px">
+        <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+        <div><strong>The email or the password is incorrect.</strong><br>
+          Check both and try again. Forgot your password? Use the link below.</div></div>
+</text> } else if (TempData.Session("login_inactive")) { <text>
+      <div class="alert-bad" style="margin-bottom:20px">
+        <i class="bi bi-exclamation-octagon-fill" style="font-size:17px"></i>
+        <div><strong>This account is not active.</strong><br>
+          Contact the registration office to have it activated.</div></div>
+</text> } else if (TempData.Session("logged_out")) { <text>
+      <div class="alert-ok" style="margin-bottom:20px">
+        <i class="bi bi-check-circle-fill" style="font-size:17px"></i>
+        <div><strong>You have been logged out.</strong><br>
+          See you next time. Close the browser if this is a shared computer.</div></div>
+</text> }
+      @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "email", ["type"] = "email", ["label"] = "University email", ["wrap"] = "mb-f", ["icon"] = "bi-envelope-fill", ["value"] = rememberedEmail, ["placeholder"] = "431200123@jic.edu.sa", ["required"] = true, ["autocomplete"] = "username", ["autofocus"] = true, ["pattern"] = "^[^@\s]+@jic\.edu\.sa$", ["data-rs-check"] = "login-email", ["data-rs-ok"] = "Recognised student account" })
+      <div class="mb-f"><label class="form-label" for="password">Password</label>
+        <div class="field" style="position:relative"><i class="bi bi-lock-fill"></i>
+          <input type="password" id="password" name="password" class="form-control @Html.Raw(Html.ErrorHas("password") ? " is-bad " : "")" placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="pw-toggle" data-rs-toggle-password="#password" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
+        @if (Html.ErrorHas("password")) { var message = Html.ErrorFirst("password"); <text><p class="err"><i class="bi bi-exclamation-circle-fill"></i> @(message)</p></text> }
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-f">
+        <label style="font-size:14px;color:var(--slate);display:flex;align-items:center;gap:9px;margin:0">
+          <input type="checkbox" name="remember" value="1" class="form-check-input" @(TempData.Old("remember", rememberedEmail != null) ? "checked" : "") style="margin:0">
+          Keep me logged in</label>
+        <a href="@(Php.Route(Url, "password.forgot"))" style="font-size:14px;font-weight:700;color:var(--green);text-decoration:none">Forgot password?</a>
+      </div>
+      <button type="submit" id="login-btn" class="btn btn-g btn-lg btn-block">Log in</button>
+      <div class="divider" style="margin:22px 0">New to JIC RSS?</div>
+      <a href="@(Php.Route(Url, "register"))" class="btn btn-out btn-lg btn-block">Create a student account</a>
+      <p class="secure" style="margin-top:18px"><i class="bi bi-shield-lock-fill" style="color:var(--green)"></i>
+        Protected by your college account</p>
+    </form>
+  </div>
+  <p class="login-foot">© @(Clock.Now.Year) Jubail Industrial College · Need help? <a href="mailto:registration@jic.edu.sa">registration@jic.edu.sa</a> · +966 13 340 0000</p>
+</div>
+

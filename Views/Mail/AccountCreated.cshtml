@@ -1,0 +1,11 @@
+
+@{
+    dynamic student = Php.V(Model, ViewData, "student");
+}
+Dear @(student.StudentFname),
+
+Your JIC RSS account is ready. It is linked to university ID @(student.StudentUniversityId).
+
+Log in with @(student.StudentEmail): @(Php.Route(Url, "login"))
+
+JIC Registration Support System

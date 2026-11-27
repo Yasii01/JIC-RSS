@@ -1,0 +1,11 @@
+
+
+
+@foreach (var __it1 in Php.Each(new Props { ["ok"] = new[] { "alert-ok", "bi-check-circle-fill" }, ["bad"] = new[] { "alert-bad", "bi-exclamation-octagon-fill" } })) { var key = __it1.Key; var @class = __it1.Value[0]; var icon = __it1.Value[1]; <text>
+@if (TempData.Session(key)) { <text>
+<div class="@(@class)" style="margin-bottom:22px">
+      <i class="bi @(icon)" style="font-size:17px"></i>
+      <div><strong>@(TempData.Session(key)[0])</strong>@if (!Php.Empty(TempData.Session(key)[1])) { <text><br>
+        @(TempData.Session(key)[1])</text> }</div></div>
+</text> }
+</text> }

@@ -1,0 +1,42 @@
+
+@{
+    dynamic coordinator = Php.V(Model, ViewData, "coordinator");
+    dynamic me = Php.V(Model, ViewData, "me");
+    dynamic r = Php.V(Model, ViewData, "r");
+}
+
+<div class="rs-modal" id="dialog-accept" @Html.Raw(!(Html.ErrorHas("signature_confirm") && TempData.Old("rejection_reason") == null) ? " hidden " : "")>
+<div class="backdrop"></div><div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-ring" style="background:var(--emerald-50);color:var(--green)">
+        <i class="bi bi-pen-fill"></i></div>
+      <h3 style="font-size:22px;margin-bottom:8px">Sign the final decision on @(r.SreqNumber)?</h3>
+      <p style="font-size:14.5px;color:var(--slate);line-height:1.65;margin:0">
+        Your signature closes the academic review. The form will carry two signatures and the request
+        goes to <strong>@(coordinator?.FullName ?? "the scheduling coordinator")</strong> to be applied to the student's schedule.</p>
+    </div>
+    <div class="modal-body">
+      <div style="border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#FAFCFB">
+        <p style="font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+                  color:var(--slate-400);margin:0 0 10px">Signatures on this form</p>
+        <div class="d-flex align-items-center gap-3" style="padding:7px 0">
+          <i class="bi bi-patch-check-fill" style="color:var(--green);font-size:19px"></i>
+          <div style="flex:1"><p style="margin:0;font-size:13.5px;font-weight:700">@(r.Advisor.FullName)</p>
+            <p style="margin:0;font-size:12px;color:var(--slate-400)">Academic Advisor · @(r.SreqAdvisorDecisionDate.Format("d M Y"))</p></div>
+          <span class="badge b-ok">Signed</span></div>
+        <div class="d-flex align-items-center gap-3" style="padding:7px 0;border-top:1px dashed var(--line)">
+          <i class="bi bi-pen" style="color:var(--gold-700);font-size:19px"></i>
+          <div style="flex:1"><p style="margin:0;font-size:13.5px;font-weight:700">@(me.FullName)</p>
+            <p style="margin:0;font-size:12px;color:var(--slate-400)">Head of Department · signing now</p></div>
+          <span class="badge b-review">Pending</span></div>
+      </div>
+@await Html.PartialAsync("~/Views/Shared/Components/_SignaturePad.cshtml", new Props { ["name"] = me.FullName, ["role"] = "Head of Department", ["certificate"] = Signature.Certificate("hod", me) })
+      <label style="font-size:14px;color:var(--slate);display:flex;gap:11px;align-items:flex-start;
+                    margin:18px 0 0">
+        <input type="checkbox" name="signature_confirm" value="1" form="decision-form" required class="form-check-input @Html.Raw(Html.ErrorHas("signature_confirm") ? " is-bad " : "")" style="margin:3px 0 0">
+        <span>I confirm the final decision and authorise my digital signature.@if (Html.ErrorHas("signature_confirm")) { var message = Html.ErrorFirst("signature_confirm"); <text><span class="err"><i class="bi bi-exclamation-circle-fill"></i> @(message)</span></text> }</span></label>
+    </div>
+    <div class="modal-foot">
+      <a href="#" class="btn btn-out" data-rs-close>Cancel</a>
+      <button type="submit" form="decision-form" class="btn btn-ok btn-lg"><i class="bi bi-pen-fill"></i> Sign and release</button></div>
+  </div></div>

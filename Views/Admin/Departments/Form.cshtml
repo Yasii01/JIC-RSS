@@ -1,0 +1,45 @@
+
+@{
+    dynamic admins = Php.V(Model, ViewData, "admins");
+    dynamic d = Php.V(Model, ViewData, "d");
+}
+
+@{ Layout = "~/Views/Shared/_AppLayout.cshtml"; }
+@{ ViewData["Title"] = d ? "Edit " + d.DeptName : "Add department"; }
+@{ Func<dynamic, object> __s1 = @<text>Departments / <b>@(d ? d.DeptCode : "New department")</b></text>; ViewData["Crumb"] = __s1; }
+@{ Func<dynamic, object> __s2 = @<text>@(d ? "Edit " + d.DeptName : "Add a department")</text>; ViewData["Heading"] = __s2; }
+@{ Func<dynamic, object> __s3 = @<text><a href="@(Php.Route(Url, "admin.departments.index"))" class="btn btn-out">Cancel</a><button type="submit" form="dept-form" class="btn btn-g">@(d ? "Save changes" : "Create department")</button></text>; ViewData["Actions"] = __s3; }
+
+<form method="POST" action="@(d ? Php.Route(Url, "admin.departments.update", d.DeptId) : Php.Route(Url, "admin.departments.store"))" id="dept-form" class="rs-stack" style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+      @Html.AntiForgeryToken() @if (d) { <text> @Html.Method("PUT") </text> }
+      <div class="panel pp">
+        <div class="d-flex align-items-center gap-2" style="margin-bottom:22px">
+          <span class="badge b-new">Department</span>
+          <span style="font-size:13px;color:var(--slate-400)">All fields marked * are required</span></div>
+        <div class="r2 mb-f">
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "dept_code", ["label"] = "Department code *", ["value"] = d?.DeptCode, ["required"] = true, ["maxlength"] = "10", ["pattern"] = "^[A-Za-z]{2,10}$", ["placeholder"] = "e.g. CHE" })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "dept_name", ["label"] = "Department name *", ["value"] = d?.DeptName, ["required"] = true, ["maxlength"] = "100", ["placeholder"] = "e.g. Chemical Engineering Technology" })
+        </div>
+        <div class="r2 mb-f">
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "dept_email", ["type"] = "email", ["label"] = "Department email *", ["value"] = d?.DeptEmail, ["required"] = true, ["pattern"] = "^[^@\s]+@jic\.edu\.sa$", ["placeholder"] = "che@jic.edu.sa" })
+          @await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["name"] = "dept_phone", ["type"] = "tel", ["label"] = "Department phone *", ["value"] = d?.DeptPhone, ["required"] = true, ["inputmode"] = "numeric", ["maxlength"] = "12", ["placeholder"] = "013 340 1500", ["oninput"] = "this.value=this.value.replace(/[^0-9]/g,'')" })
+        </div>
+        @{ Func<dynamic, object> __slot4 = @<text>
+@foreach (var __it1 in Php.Each(admins)) { var a = __it1.Value; <text>
+          <option value="@(a.AdminId)" @((string)TempData.Old("admin_id", d?.AdminId ?? Php.Auth(Context, "admin").Id()) == (string)a.AdminId ? "selected" : "")>@(a.FullName)</option>
+</text> }
+        </text>; }
+@await Html.PartialAsync("~/Views/Shared/Components/_Field.cshtml", new Props { ["as"] = "select", ["name"] = "admin_id", ["label"] = "Maintained by *", ["wrap"] = "mb-f", ["required"] = true, ["slot"] = __slot4 })
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:26px;
+                    padding-top:22px;border-top:1px solid var(--line)">
+          <a href="@(Php.Route(Url, "admin.departments.index"))" class="btn btn-out">Cancel</a>
+          <button type="submit" class="btn btn-g btn-lg">@(d ? "Save changes" : "Create department")</button></div>
+      </div>
+      <div class="panel pp" style="background:var(--mint-50);border-color:var(--mint)">
+        <h4 style="font-size:15px;margin-bottom:12px">About departments</h4>
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0 0 12px">
+          Students, advisors, the head of department and the coordinators belong to a department through their accounts — add them in Users.</p>
+        <p style="font-size:13.5px;color:var(--slate);line-height:1.65;margin:0">Each department has exactly one head of department.</p>
+      </div>
+    </form>
+
